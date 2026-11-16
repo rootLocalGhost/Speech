@@ -33,6 +33,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -170,7 +171,6 @@ fun SettingsScreen(
             }
 
             ListItem(
-                headlineContent = { Text("Dynamic color") },
                 supportingContent = { Text("Adapt palette to your wallpaper") },
                 trailingContent = {
                     Switch(
@@ -179,7 +179,9 @@ fun SettingsScreen(
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-            )
+            ) {
+                Text("Dynamic color")
+            }
         }
 
         HorizontalDivider(color = colorScheme.outlineVariant)
@@ -223,7 +225,6 @@ fun SettingsScreen(
             }
 
             ListItem(
-                headlineContent = { Text("Auto-copy result") },
                 supportingContent = { Text("Copy finished transcripts to clipboard") },
                 trailingContent = {
                     Switch(
@@ -232,7 +233,9 @@ fun SettingsScreen(
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-            )
+            ) {
+                Text("Auto-copy result")
+            }
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(
@@ -250,10 +253,15 @@ fun SettingsScreen(
                         color = colorScheme.primary
                     )
                 }
+                val sliderState = remember(state.vadSensitivity) {
+                    SliderState(
+                        value = state.vadSensitivity,
+                        trackRange = 0.1f..1.0f
+                    )
+                }
                 Slider(
-                    value = state.vadSensitivity,
-                    onValueChange = onSetVadSensitivity,
-                    valueRange = 0.1f..1.0f
+                    state = sliderState,
+                    onValueChange = onSetVadSensitivity
                 )
             }
 

@@ -3,6 +3,7 @@
 *.aab
 *.aar
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 app/release/
 
 # Gradle files

@@ -1,28 +1,149 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Outer-left wave bar -->
     <path
-        android:fillColor="@android:color/system_accent1_600"
-        android:pathData="M34,26 C34,22.686 36.686,20 40,20 C43.314,20 46,22.686 46,26 L46,82 C46,85.314 43.314,88 40,88 C36.686,88 34,85.314 34,82 Z" />
+        android:fillAlpha="0.7"
+        android:pathData="M130,216 L130,216 A14,14 0 0,1 144,230 L144,282 A14,14 0 0,1 130,296 L130,296 A14,14 0 0,1 116,282 L116,230 A14,14 0 0,1 130,216 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="512"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FFE5E5" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inner-left wave bar -->
     <path
-        android:fillColor="@android:color/system_accent3_600"
-        android:pathData="M52,26 C52,22.686 54.686,20 58,20 L70,20 C73.314,20 76,22.686 76,26 C76,29.314 73.314,32 70,32 L58,32 C54.686,32 52,29.314 52,26 Z" />
+        android:fillAlpha="0.9"
+        android:pathData="M182,176 L182,176 A14,14 0 0,1 196,190 L196,322 A14,14 0 0,1 182,336 L182,336 A14,14 0 0,1 168,322 L168,190 A14,14 0 0,1 182,176 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="512"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FFE5E5" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Center Microphone Capsule -->
     <path
-        android:fillColor="@android:color/system_accent2_600"
-        android:pathData="M52,48 C52,44.686 54.686,42 58,42 L64,42 C67.314,42 70,44.686 70,48 C70,51.314 67.314,54 64,54 L58,54 C54.686,54 52,51.314 52,48 Z" />
+        android:pathData="M256,128 L256,128 A32,32 0 0,1 288,160 L288,268 A32,32 0 0,1 256,300 L256,300 A32,32 0 0,1 224,268 L224,160 A32,32 0 0,1 256,128 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="512"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FFE5E5" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inner-right wave bar -->
     <path
-        android:fillColor="@android:color/system_accent1_600"
-        android:pathData="M58,69 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+        android:fillAlpha="0.9"
+        android:pathData="M330,176 L330,176 A14,14 0 0,1 344,190 L344,322 A14,14 0 0,1 330,336 L330,336 A14,14 0 0,1 316,322 L316,190 A14,14 0 0,1 330,176 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="512"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FFE5E5" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Outer-right wave bar -->
     <path
-        android:fillColor="@android:color/system_accent1_100"
-        android:pathData="M40,36 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+        android:fillAlpha="0.7"
+        android:pathData="M382,216 L382,216 A14,14 0 0,1 396,230 L396,282 A14,14 0 0,1 382,296 L382,296 A14,14 0 0,1 368,282 L368,230 A14,14 0 0,1 382,216 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="512"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FFE5E5" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Cradle Bracket U-Arc (stroke 24) -->
     <path
-        android:fillColor="@android:color/system_accent1_100"
-        android:pathData="M40,54 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+        android:fillColor="#00000000"
+        android:strokeWidth="24"
+        android:strokeLineCap="round"
+        android:pathData="M 192,256 A 64,64 0 0,0 320,256">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="512"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FFE5E5" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Mic Stem (stroke 24) -->
     <path
-        android:fillColor="@android:color/system_accent1_100"
-        android:pathData="M40,72 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+        android:fillColor="#00000000"
+        android:strokeWidth="24"
+        android:strokeLineCap="round"
+        android:pathData="M256,320 L256,376">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="512"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FFE5E5" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Mic Base (stroke 24) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="24"
+        android:strokeLineCap="round"
+        android:pathData="M212,376 L300,376">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="512"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FFE5E5" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

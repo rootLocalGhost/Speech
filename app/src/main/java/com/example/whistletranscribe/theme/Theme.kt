@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
-private val FluteDarkColorScheme = darkColorScheme(
+private val SpeechDarkColorScheme = darkColorScheme(
     primary = DarkPrimary,
     onPrimary = DarkOnPrimary,
     primaryContainer = DarkPrimaryContainer,
@@ -46,7 +46,7 @@ private val FluteDarkColorScheme = darkColorScheme(
     outlineVariant = DarkOutlineVariant
 )
 
-private val FluteLightColorScheme = expressiveLightColorScheme().copy(
+private val SpeechLightColorScheme = expressiveLightColorScheme().copy(
     primary = LightPrimary,
     onPrimary = LightOnPrimary,
     primaryContainer = LightPrimaryContainer,
@@ -81,7 +81,7 @@ private val FluteLightColorScheme = expressiveLightColorScheme().copy(
 /**
  * M3 Expressive shape scale (using 4 / 8 / 16 / 24 / 32 dp steps).
  */
-val FluteShapes = Shapes(
+val SpeechShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(16.dp),
@@ -90,7 +90,7 @@ val FluteShapes = Shapes(
 )
 
 @Composable
-fun FluteTheme(
+fun SpeechTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
@@ -100,14 +100,14 @@ fun FluteTheme(
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> FluteDarkColorScheme
-        else -> FluteLightColorScheme
+        darkTheme -> SpeechDarkColorScheme
+        else -> SpeechLightColorScheme
     }
 
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        typography = FluteTypography,
-        shapes = FluteShapes,
+        typography = SpeechTypography,
+        shapes = SpeechShapes,
         motionScheme = MotionScheme.expressive(),
         content = content
     )

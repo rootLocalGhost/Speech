@@ -53,9 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.whistletranscribe.data.DefaultDataRepository
-import com.example.whistletranscribe.theme.FluteTheme
-import com.example.whistletranscribe.ui.components.FluteLaunchOverlay
-import com.example.whistletranscribe.ui.components.FluteLogo
+import com.example.whistletranscribe.theme.SpeechTheme
+import com.example.whistletranscribe.ui.components.SpeechLaunchOverlay
+import com.example.whistletranscribe.ui.components.SpeechLogo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,7 +74,7 @@ fun MainScreen(
         ThemeMode.LIGHT -> false
     }
 
-    FluteTheme(
+    SpeechTheme(
         darkTheme = darkTheme,
         dynamicColor = state.isDynamicColorEnabled
     ) {
@@ -164,13 +164,13 @@ fun MainScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                FluteLogo(
+                                SpeechLogo(
                                     modifier = Modifier.size(32.dp),
                                     drawBackground = true,
                                     animated = false
                                 )
                                 Text(
-                                    text = "Flute",
+                                    text = "Speech",
                                     style = MaterialTheme.typography.titleLarge,
                                     color = colorScheme.onSurface
                                 )
@@ -262,7 +262,7 @@ fun MainScreen(
         }
 
             if (showLaunchAnimation) {
-                FluteLaunchOverlay(
+                SpeechLaunchOverlay(
                     onFinished = { showLaunchAnimation = false }
                 )
             }

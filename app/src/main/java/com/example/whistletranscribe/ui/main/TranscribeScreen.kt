@@ -660,7 +660,7 @@ private fun TranscriptResultPane(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${result.language.uppercase(Locale.getDefault())} · ${String.format(Locale.US, "%.0f", result.ttftMs)} ms TTFT · ${String.format(Locale.US, "%.1f", result.decodeTps)} tok/s",
+                            text = "${result.language.uppercase(Locale.ROOT)} · ${String.format(Locale.US, "%.0f", result.ttftMs)} ms TTFT · ${String.format(Locale.US, "%.1f", result.decodeTps)} tok/s",
                             style = MaterialTheme.typography.labelMedium,
                             color = colorScheme.onSurfaceVariant
                         )

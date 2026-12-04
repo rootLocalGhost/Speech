@@ -1,30 +1,32 @@
 <div align="center">
 
-<sub>AN ANDROID VOICE STUDIO · BUILT FOR THE DEVICE IN YOUR HAND</sub>
+<sub>AN EXPRESSIVE VOICE STUDIO · ANDROID</sub>
 
-# Flute
+# Speech
 
-### Speech, in your own rhythm.
+## Your voice, clearly heard.
 
-Record a thought or choose an audio file. Flute turns it into text on your Android device, with no transcription service in the cloud.
+Record a thought or choose an audio file. Speech turns it into text on your Android device—with transcription kept on-device.
 
-[Build](#build-from-source) · [How it works](#how-it-works) · [Project overview (DOCX)](docs/Flute-Project-Overview.docx) · [Publishing notes](#publishing-readiness)
+**CAPTURE** &nbsp; · &nbsp; **TRANSCRIBE** &nbsp; · &nbsp; **KEEP IT YOURS**
+
+[How it works](#how-it-works) &nbsp; · &nbsp; [Build](#build-from-source) &nbsp; · &nbsp; [Project layout](#project-layout)
 
 </div>
 
 ---
 
-## A quieter kind of transcription
+## A more considered way to transcribe
 
-Flute brings speech capture and transcription into one considered, Material 3 Expressive experience. Its Whistle speech-recognition engine and model are bundled with the app, so transcription runs locally on your device.
+Speech brings recording and transcription together in a Material 3 Expressive experience. The bundled Whistle speech-recognition engine runs locally, with no transcription service in the cloud.
 
-> **Your recording stays on-device for transcription.** The app does not declare Android's `INTERNET` permission. Audio is recorded or selected locally and passed to the bundled engine.
+> **Your audio stays on your device for transcription.** Speech does not declare Android's `INTERNET` permission. Audio is recorded or selected locally and passed to the bundled engine.
 
 ## Made for a natural flow
 
-| CAPTURE | UNDERSTAND | MAKE IT YOURS |
+| 01 · CAPTURE | 02 · UNDERSTAND | 03 · MAKE IT YOURS |
 | --- | --- | --- |
-| Record a voice note, or select audio using Android's file picker. | Transcribe with the bundled Whistle engine; inspect the text and available word timestamps. | Copy or share results, browse the current session, and tune the look and language. |
+| Record a voice note, or select audio with Android's file picker. | Transcribe with the bundled Whistle engine; inspect the text and available word timestamps. | Copy or share results, browse the current session, and tune the look and language. |
 
 ### Expressive by design
 
@@ -39,7 +41,7 @@ Flute brings speech capture and transcription into one considered, Material 3 Ex
 2. Start transcription when you're ready.
 3. Review the result, then copy or share it.
 
-Imported audio is decoded with Android media APIs when needed. Format compatibility depends on the codecs available on the device; Flute's picker accepts audio files rather than promising a fixed list of extensions.
+Imported audio is decoded with Android media APIs when needed. Format compatibility depends on the codecs available on the device; the picker accepts audio files rather than promising a fixed list of extensions.
 
 ### A note on history
 
@@ -66,9 +68,9 @@ Transcripts are held in memory for the current app session. They are not stored 
 
 ### Build and test
 
+From the checked-out project root:
+
 ```bash
-git clone https://github.com/rootLocalGhost/Flute.git
-cd Flute
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
@@ -96,7 +98,6 @@ GitHub releases are signed and published by the release workflow. The repository
 │       │   ├── jniLibs/     Native engine binaries by ABI
 │       │   └── res/         Android resources, themes, and fonts
 │       └── test/            JVM unit tests
-├── docs/                    Project overview
 ├── gradle/                  Version catalog and Gradle wrapper
 └── README.md
 ```
@@ -107,10 +108,10 @@ Issues and pull requests are welcome. For changes, include a clear description a
 
 ## Publishing readiness
 
-Before distributing Flute through an app store, maintainers should add a repository license and verify redistribution terms and attribution for the bundled Whistle model, native engine, and font. No license file is currently included in this repository.
+Before distributing Speech through an app store, maintainers should add a repository license and verify redistribution terms and attribution for the bundled Whistle model, native engine, and font. No license file is currently included in this repository.
 
 ---
 
 <div align="center">
-<sub>FLUTE · SPEECH, HELD CLOSE</sub>
+<sub>SPEECH · YOUR VOICE, KEPT CLOSE</sub>
 </div>

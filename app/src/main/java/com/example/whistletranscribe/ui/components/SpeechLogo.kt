@@ -95,11 +95,11 @@ fun SpeechLogo(
             }
             drawPath(tail, markColor)
 
-            val progress = waveProgress.coerceIn(0f, 1f)
+            val waveAmount = waveProgress.coerceIn(0f, 1f)
             val bars = listOf(38f to 16f, 54f to 28f, 70f to 16f)
             bars.forEachIndexed { index, (x, height) ->
                 val pulse = if (animated) 1f + sin(phase - index * 0.8f) * 0.14f else 1f
-                val barHeight = height * progress * pulse
+                val barHeight = height * waveAmount * pulse
                 drawRoundRect(
                     color = waveColor,
                     topLeft = Offset((x - 3f) * s, (46f - barHeight / 2f) * s),

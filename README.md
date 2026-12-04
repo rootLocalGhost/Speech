@@ -8,7 +8,7 @@
 
 Record a thought or choose an audio file. Flute turns it into text on your Android device, with no transcription service in the cloud.
 
-[Build](#build-from-source) · [How it works](#how-it-works) · [Project layout](#project-layout) · [Publishing notes](#publishing-readiness)
+[Build](#build-from-source) · [How it works](#how-it-works) · [Project overview (DOCX)](docs/Flute-Project-Overview.docx) · [Publishing notes](#publishing-readiness)
 
 </div>
 
@@ -61,7 +61,7 @@ Transcripts are held in memory for the current app session. They are not stored 
 ### Requirements
 
 - Android Studio or an Android SDK installation
-- A Java 17 development toolchain; Gradle may resolve its configured daemon JVM when required
+- Java 17 or later; the Gradle daemon is configured for JDK 25 and may be provisioned automatically
 - Android SDK components required by the project (`compileSdk` 37)
 
 ### Build and test

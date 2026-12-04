@@ -16,14 +16,9 @@ class MainActivity : ComponentActivity() {
     val splashScreen = installSplashScreen()
     super.onCreate(savedInstanceState)
 
-    // Hand off quickly and cleanly to our dynamic Compose launch animation
+    // Immediately hand off to our dynamic Compose launch animation without showing static logo
     splashScreen.setOnExitAnimationListener { splashViewProvider ->
-      splashViewProvider.view
-        .animate()
-        .alpha(0f)
-        .setDuration(140L)
-        .withEndAction { splashViewProvider.remove() }
-        .start()
+      splashViewProvider.remove()
     }
 
     enableEdgeToEdge()

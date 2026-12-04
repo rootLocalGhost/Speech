@@ -277,7 +277,7 @@ private fun TranscriptListItem(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = item.language.uppercase(Locale.getDefault()),
+                    text = item.language.uppercase(Locale.ROOT),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (selected) colorScheme.onSecondaryContainer else colorScheme.primary
                 )
@@ -371,7 +371,7 @@ private fun TranscriptDetailBody(
             color = colorScheme.onSurface
         )
         Text(
-            text = "${formatTimestamp(item.timestamp)} · ${item.language.uppercase(Locale.getDefault())} · ${String.format(Locale.US, "%.0f", item.ttftMs)} ms TTFT",
+            text = "${formatTimestamp(item.timestamp)} · ${item.language.uppercase(Locale.ROOT)} · ${String.format(Locale.US, "%.0f", item.ttftMs)} ms TTFT",
             style = MaterialTheme.typography.labelMedium,
             color = colorScheme.onSurfaceVariant
         )

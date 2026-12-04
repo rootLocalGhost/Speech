@@ -48,7 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.whistletranscribe.ui.components.FluteLogo
+import com.example.whistletranscribe.ui.components.SpeechLogo
 import kotlin.math.roundToInt
 
 @Composable
@@ -123,14 +123,14 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                FluteLogo(
+                SpeechLogo(
                     modifier = Modifier.size(56.dp),
                     drawBackground = true,
                     animated = true
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Flute",
+                        text = "Speech",
                         style = MaterialTheme.typography.headlineSmall,
                         color = colorScheme.onSurface
                     )

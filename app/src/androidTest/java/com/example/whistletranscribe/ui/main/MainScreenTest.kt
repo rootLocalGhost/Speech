@@ -19,7 +19,7 @@ class MainScreenTest {
 
   @Test
   fun appTitle_exists() {
-    composeTestRule.onNodeWithText("Flute").assertExists()
+    composeTestRule.onNodeWithText("Speech").assertExists()
   }
 
   @Test

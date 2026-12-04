@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
  * acoustic resonance reveal.
  */
 @Composable
-fun FluteLaunchOverlay(
+fun SpeechLaunchOverlay(
     onFinished: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -55,10 +55,8 @@ fun FluteLaunchOverlay(
 
     val containerScale = remember { Animatable(0.72f) }
     val containerRadius = remember { Animatable(68f) }
-    val stemProgress = remember { Animatable(0f) }
-    val topArmProgress = remember { Animatable(0f) }
-    val midArmProgress = remember { Animatable(0f) }
-    val dotProgress = remember { Animatable(0f) }
+    val bubbleProgress = remember { Animatable(0f) }
+    val waveProgress = remember { Animatable(0f) }
 
     val ripple1 = remember { Animatable(0f) }
     val ripple2 = remember { Animatable(0f) }
@@ -73,7 +71,7 @@ fun FluteLaunchOverlay(
         val fastSpatialSpring = motionScheme.fastSpatialSpec<Float>()
         val effectsSpec = motionScheme.defaultEffectsSpec<Float>()
 
-        // Phase 1: Container & concentric acoustic ripples
+        // Phase 1: Container & concentric sound ripples
         launch { containerScale.animateTo(1f, spatialSpring) }
         launch { containerRadius.animateTo(36f, spatialSpring) }
 
@@ -89,22 +87,11 @@ fun FluteLaunchOverlay(
             ripple3.animateTo(1f, tween(durationMillis = 1200, easing = FastOutSlowInEasing))
         }
 
-        // Phase 2: Staggered Harmonic Flute assembly
+        // Phase 2: Speech bubble and waveform reveal
         launch {
             delay(120)
-            stemProgress.animateTo(1f, spatialSpring)
-        }
-        launch {
-            delay(280)
-            topArmProgress.animateTo(1f, spatialSpring)
-        }
-        launch {
-            delay(400)
-            midArmProgress.animateTo(1f, spatialSpring)
-        }
-        launch {
-            delay(520)
-            dotProgress.animateTo(1f, fastSpatialSpring)
+            bubbleProgress.animateTo(1f, spatialSpring)
+            waveProgress.animateTo(1f, fastSpatialSpring)
         }
 
         // Phase 3: Wordmark & NPU badge reveal
@@ -137,7 +124,7 @@ fun FluteLaunchOverlay(
                 .background(colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
-            // Dynamic concentric acoustic ripples matching system palette
+            // Dynamic concentric sound ripples matching system palette
             Canvas(modifier = Modifier.size(340.dp)) {
                 val maxR = size.minDimension / 2f
                 listOf(
@@ -172,14 +159,12 @@ fun FluteLaunchOverlay(
                         }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        FluteLogo(
+                        SpeechLogo(
                             modifier = Modifier.size(128.dp),
                             drawBackground = false,
                             animated = false,
-                            stemProgress = stemProgress.value,
-                            topArmProgress = topArmProgress.value,
-                            midArmProgress = midArmProgress.value,
-                            dotProgress = dotProgress.value
+                            bubbleProgress = bubbleProgress.value,
+                            waveProgress = waveProgress.value
                         )
                     }
                 }
@@ -195,7 +180,7 @@ fun FluteLaunchOverlay(
                     }
                 ) {
                     Text(
-                        text = "Flute",
+                        text = "Speech",
                         style = MaterialTheme.typography.displaySmall,
                         color = colorScheme.onSurface
                     )

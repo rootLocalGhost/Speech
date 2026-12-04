@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,9 +38,9 @@ import kotlinx.coroutines.launch
 /**
  * Full-screen Material 3 Expressive app launch animation.
  *
- * Uses [MaterialTheme.colorScheme] (system dynamic colors on Android 12+)
- * and [MaterialTheme.motionScheme] expressive springs for a modern, unhurried
- * acoustic resonance reveal.
+ * Renders the official Speech microphone and soundwave vector logo,
+ * animating the four outer soundwave bars smoothly from center (scaleY)
+ * as the screen opens.
  */
 @Composable
 fun SpeechLaunchOverlay(
@@ -54,8 +53,6 @@ fun SpeechLaunchOverlay(
     var visible by remember { mutableStateOf(true) }
 
     val containerScale = remember { Animatable(0.72f) }
-    val containerRadius = remember { Animatable(68f) }
-    val bubbleProgress = remember { Animatable(0f) }
     val waveProgress = remember { Animatable(0f) }
 
     val ripple1 = remember { Animatable(0f) }
@@ -71,9 +68,8 @@ fun SpeechLaunchOverlay(
         val fastSpatialSpring = motionScheme.fastSpatialSpec<Float>()
         val effectsSpec = motionScheme.defaultEffectsSpec<Float>()
 
-        // Phase 1: Container & concentric sound ripples
+        // Phase 1: Container scale & concentric sound ripples
         launch { containerScale.animateTo(1f, spatialSpring) }
-        launch { containerRadius.animateTo(36f, spatialSpring) }
 
         launch {
             ripple1.animateTo(1f, tween(durationMillis = 1200, easing = FastOutSlowInEasing))
@@ -87,10 +83,9 @@ fun SpeechLaunchOverlay(
             ripple3.animateTo(1f, tween(durationMillis = 1200, easing = FastOutSlowInEasing))
         }
 
-        // Phase 2: Speech bubble and waveform reveal
+        // Phase 2: Soundwave bars reveal from center (scaleY)
         launch {
             delay(120)
-            bubbleProgress.animateTo(1f, spatialSpring)
             waveProgress.animateTo(1f, fastSpatialSpring)
         }
 
@@ -148,25 +143,21 @@ fun SpeechLaunchOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Surface(
-                    shape = RoundedCornerShape(containerRadius.value.dp),
-                    color = colorScheme.primaryContainer,
+                Box(
                     modifier = Modifier
                         .size(136.dp)
                         .graphicsLayer {
                             scaleX = containerScale.value
                             scaleY = containerScale.value
-                        }
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        SpeechLogo(
-                            modifier = Modifier.size(128.dp),
-                            drawBackground = false,
-                            animated = false,
-                            bubbleProgress = bubbleProgress.value,
-                            waveProgress = waveProgress.value
-                        )
-                    }
+                    SpeechLogo(
+                        modifier = Modifier.size(136.dp),
+                        drawBackground = true,
+                        animated = false,
+                        waveProgress = waveProgress.value
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(28.dp))

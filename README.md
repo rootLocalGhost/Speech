@@ -106,9 +106,11 @@ GitHub releases are signed and published by the release workflow. The repository
 
 Issues and pull requests are welcome. For changes, include a clear description and run the relevant Gradle checks before opening a pull request.
 
-## Publishing readiness
+## License
 
-Before distributing Speech through an app store, maintainers should add a repository license and verify redistribution terms and attribution for the bundled Whistle model, native engine, and font. No license file is currently included in this repository.
+Speech is licensed under the **PolyForm Noncommercial License 1.0.0**. See [LICENSE](LICENSE) for details.
+
+Before distributing Speech through an app store, maintainers should also verify redistribution terms and attribution for the bundled Whistle model, native engine, and font.
 
 ---
 

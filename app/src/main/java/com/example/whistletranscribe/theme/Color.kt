@@ -2,10 +2,7 @@ package com.example.whistletranscribe.theme
 
 import androidx.compose.ui.graphics.Color
 
-// M3 Expressive Tonal Palette — Bright Red & Full White Theme
-// All foreground/background pairs respect WCAG >= 4.5:1 (text) and >= 3:1 (UI/large)
-
-// Light Scheme (Bright Red & Full White)
+// Light color scheme
 val LightPrimary = Color(0xFFD50000)
 val LightOnPrimary = Color(0xFFFFFFFF)
 val LightPrimaryContainer = Color(0xFFFFDAD6)
@@ -42,7 +39,7 @@ val LightSurfaceContainerHighest = Color(0xFFF0DEDE)
 val LightOutline = Color(0xFF857373)
 val LightOutlineVariant = Color(0xFFD8C2C2)
 
-// Dark Scheme
+// Dark color scheme
 val DarkPrimary = Color(0xFFFF8A80)
 val DarkOnPrimary = Color(0xFF680003)
 val DarkPrimaryContainer = Color(0xFF93000A)

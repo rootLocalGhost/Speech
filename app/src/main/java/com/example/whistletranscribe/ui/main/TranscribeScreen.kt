@@ -249,7 +249,6 @@ private fun CaptureControlsColumn(
     onPickFile: () -> Unit,
     onTranscribeFile: () -> Unit
 ) {
-    // Mode switcher using official M3 SingleChoiceSegmentedButtonRow
     SingleChoiceSegmentedButtonRow(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -288,7 +287,6 @@ private fun CaptureControlsColumn(
         }
     }
 
-    // Language selector strip
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = "Spoken language",
@@ -319,7 +317,6 @@ private fun CaptureControlsColumn(
         }
     }
 
-    // Primary expressive capture stage
     AnimatedContent(
         targetState = inputMode,
         label = "capture_mode_content"
@@ -377,7 +374,6 @@ private fun MicCaptureStage(
         label = "record_btn_content_color"
     )
 
-    // Expressive shape morph: circle (48.dp) -> rounded square (24.dp) when recording
     val buttonRadius by animateDpAsState(
         targetValue = if (isRecording) 24.dp else 48.dp,
         animationSpec = motionScheme.defaultSpatialSpec(),
@@ -402,7 +398,6 @@ private fun MicCaptureStage(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Timer & status header
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -426,7 +421,6 @@ private fun MicCaptureStage(
                 )
             }
 
-            // Live amplitude bars when recording
             AnimatedVisibility(visible = isRecording) {
                 WaveformVisualizer(
                     amplitude = amplitude,
@@ -436,7 +430,6 @@ private fun MicCaptureStage(
                 )
             }
 
-            // Hero Expressive Morphing Capture Button
             Surface(
                 onClick = onToggleRecording,
                 enabled = !isTranscribing,

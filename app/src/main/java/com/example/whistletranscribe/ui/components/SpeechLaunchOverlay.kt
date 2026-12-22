@@ -35,13 +35,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * Full-screen Material 3 Expressive app launch animation.
- *
- * Renders the official Speech microphone and soundwave vector logo,
- * animating the four outer soundwave bars smoothly from center (scaleY)
- * as the screen opens.
- */
+/** Shows the launch animation and calls [onFinished] when it exits. */
 @Composable
 fun SpeechLaunchOverlay(
     onFinished: () -> Unit,
@@ -68,7 +62,6 @@ fun SpeechLaunchOverlay(
         val fastSpatialSpring = motionScheme.fastSpatialSpec<Float>()
         val effectsSpec = motionScheme.defaultEffectsSpec<Float>()
 
-        // Phase 1: Container scale & concentric sound ripples
         launch { containerScale.animateTo(1f, spatialSpring) }
 
         launch {
@@ -83,13 +76,11 @@ fun SpeechLaunchOverlay(
             ripple3.animateTo(1f, tween(durationMillis = 1200, easing = FastOutSlowInEasing))
         }
 
-        // Phase 2: Soundwave bars reveal from center (scaleY)
         launch {
             delay(120)
             waveProgress.animateTo(1f, fastSpatialSpring)
         }
 
-        // Phase 3: Wordmark & NPU badge reveal
         launch {
             delay(760)
             launch { titleAlpha.animateTo(1f, effectsSpec) }
@@ -100,7 +91,6 @@ fun SpeechLaunchOverlay(
             badgeAlpha.animateTo(1f, effectsSpec)
         }
 
-        // Hold for a clean breath, then exit smoothly
         delay(2350)
         visible = false
         delay(420)
@@ -119,7 +109,6 @@ fun SpeechLaunchOverlay(
                 .background(colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
-            // Dynamic concentric sound ripples matching system palette
             Canvas(modifier = Modifier.size(340.dp)) {
                 val maxR = size.minDimension / 2f
                 listOf(

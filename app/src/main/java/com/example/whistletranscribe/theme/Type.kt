@@ -7,10 +7,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import com.example.whistletranscribe.R
 
-/**
- * Custom rounded font provided in the project root, preserving its native weight
- * without synthetic weight overrides.
- */
 val SpeechFontFamily = FontFamily(
     Font(R.font.google_sans_flex_rounded)
 )

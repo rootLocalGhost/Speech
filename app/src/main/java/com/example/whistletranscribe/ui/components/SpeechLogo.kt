@@ -23,15 +23,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.PI
 import kotlin.math.sin
 
-/**
- * High-fidelity Speech Logo composable.
- *
- * Renders the exact Speech SVG vector (red gradient background squircle, white border highlight,
- * white microphone capsule & stand, and 4 soundwave bars).
- *
- * Soundwave bars can be animated smoothly from center (scaleY) via [waveProgress] as well as
- * continuous resonance pulsing via [animated].
- */
+/** Draws the microphone mark with optional sound-wave animation. */
 @Composable
 fun SpeechLogo(
     modifier: Modifier = Modifier,
@@ -58,7 +50,6 @@ fun SpeechLogo(
     Canvas(modifier = modifier.aspectRatio(1f)) {
         val s = size.minDimension / 512f
 
-        // 1. Red Gradient Background Squircle
         if (drawBackground) {
             val bgGradient = Brush.linearGradient(
                 colors = listOf(Color(0xFFFF3B30), Color(0xFFD90429)),
@@ -72,7 +63,6 @@ fun SpeechLogo(
                 cornerRadius = CornerRadius(112f * s, 112f * s)
             )
 
-            // Inner Border Highlight
             drawRoundRect(
                 color = Color.White.copy(alpha = 0.2f),
                 topLeft = Offset(28f * s, 28f * s),
@@ -82,14 +72,12 @@ fun SpeechLogo(
             )
         }
 
-        // 2. Foreground Microphone Gradient
         val fgGradient = Brush.linearGradient(
             colors = listOf(Color.White, Color(0xFFFFE5E5)),
             start = Offset(0f, 0f),
             end = Offset(0f, 512f * s)
         )
 
-        // 3. Center Microphone Capsule
         drawRoundRect(
             brush = fgGradient,
             topLeft = Offset(224f * s, 128f * s),
@@ -97,7 +85,6 @@ fun SpeechLogo(
             cornerRadius = CornerRadius(32f * s, 32f * s)
         )
 
-        // 4. Microphone Stand (Cradle U-Arc, Stem, Base)
         val arcRect = Rect(192f * s, 192f * s, 320f * s, 320f * s)
         val uArcPath = Path().apply {
             arcTo(rect = arcRect, startAngleDegrees = 0f, sweepAngleDegrees = 180f, forceMoveTo = true)
@@ -108,7 +95,6 @@ fun SpeechLogo(
             style = Stroke(width = 24f * s, cap = StrokeCap.Round)
         )
 
-        // Stem
         drawLine(
             brush = fgGradient,
             start = Offset(256f * s, 320f * s),
@@ -117,7 +103,6 @@ fun SpeechLogo(
             cap = StrokeCap.Round
         )
 
-        // Base
         drawLine(
             brush = fgGradient,
             start = Offset(212f * s, 376f * s),
@@ -126,13 +111,12 @@ fun SpeechLogo(
             cap = StrokeCap.Round
         )
 
-        // 5. Four Outer Soundwave Bars (scaling from center Y = 256)
         data class SoundwaveBar(val x: Float, val fullHeight: Float, val opacity: Float)
         val bars = listOf(
-            SoundwaveBar(116f, 80f, 0.7f),  // Outer-left
-            SoundwaveBar(168f, 160f, 0.9f), // Inner-left
-            SoundwaveBar(316f, 160f, 0.9f), // Inner-right
-            SoundwaveBar(368f, 80f, 0.7f)   // Outer-right
+            SoundwaveBar(116f, 80f, 0.7f),
+            SoundwaveBar(168f, 160f, 0.9f),
+            SoundwaveBar(316f, 160f, 0.9f),
+            SoundwaveBar(368f, 80f, 0.7f)
         )
 
         val progress = waveProgress.coerceIn(0f, 1f)

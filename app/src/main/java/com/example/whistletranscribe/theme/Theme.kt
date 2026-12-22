@@ -78,9 +78,6 @@ private val SpeechLightColorScheme = expressiveLightColorScheme().copy(
     outlineVariant = LightOutlineVariant
 )
 
-/**
- * M3 Expressive shape scale (using 4 / 8 / 16 / 24 / 32 dp steps).
- */
 val SpeechShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),

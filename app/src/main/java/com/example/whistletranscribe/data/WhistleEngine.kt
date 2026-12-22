@@ -47,7 +47,6 @@ class WhistleEngine(private val context: Context) {
 
     suspend fun initialize(): Boolean = withContext(Dispatchers.IO) {
         try {
-            // 1. Prepare model file
             val targetModel = File(context.filesDir, MODEL_NAME)
             if (!targetModel.exists() || targetModel.length() < 1000) {
                 Log.d(TAG, "Copying $MODEL_NAME from assets to ${targetModel.absolutePath}...")
@@ -60,7 +59,6 @@ class WhistleEngine(private val context: Context) {
             modelFile = targetModel
             Log.d(TAG, "Model ready: ${targetModel.absolutePath} (${targetModel.length()} bytes)")
 
-            // 2. Prepare executable binary
             val nativeLibDir = File(context.applicationInfo.nativeLibraryDir)
             val nativeLib = File(nativeLibDir, ENGINE_SO_NAME)
             val copiedBin = File(context.filesDir, RUNNER_NAME)
@@ -145,7 +143,6 @@ class WhistleEngine(private val context: Context) {
                 )
             }
 
-            // Parse json from stdout
             val trimmedOut = stdout.trim()
             val jsonIndex = trimmedOut.indexOf('{')
             if (jsonIndex == -1) {

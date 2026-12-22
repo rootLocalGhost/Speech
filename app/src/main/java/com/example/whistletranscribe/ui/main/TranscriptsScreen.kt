@@ -99,7 +99,6 @@ fun TranscriptsScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Search bar
             Surface(
                 shape = CircleShape,
                 color = colorScheme.surfaceContainerHigh,
@@ -210,7 +209,6 @@ fun TranscriptsScreen(
             }
         }
 
-        // Compact bottom sheet detail view
         if (!isExpanded && selectedTranscript != null) {
             val item = selectedTranscript!!
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

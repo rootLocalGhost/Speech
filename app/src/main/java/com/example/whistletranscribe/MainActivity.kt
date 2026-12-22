@@ -10,13 +10,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.whistletranscribe.theme.SpeechTheme
+import com.example.whistletranscribe.ui.main.MainScreen
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     val splashScreen = installSplashScreen()
     super.onCreate(savedInstanceState)
 
-    // Immediately hand off to our dynamic Compose launch animation without showing static logo
     splashScreen.setOnExitAnimationListener { splashViewProvider ->
       splashViewProvider.remove()
     }
@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
           modifier = Modifier.fillMaxSize(),
           color = MaterialTheme.colorScheme.surface
         ) {
-          MainNavigation()
+          MainScreen()
         }
       }
     }

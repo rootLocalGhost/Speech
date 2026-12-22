@@ -1,4 +1,4 @@
-package com.example.whistletranscribe
+package com.rootlocalghost.speech
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,8 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.example.whistletranscribe.theme.SpeechTheme
-import com.example.whistletranscribe.ui.main.MainScreen
+import com.rootlocalghost.speech.theme.SpeechTheme
+import com.rootlocalghost.speech.ui.main.MainScreen
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {

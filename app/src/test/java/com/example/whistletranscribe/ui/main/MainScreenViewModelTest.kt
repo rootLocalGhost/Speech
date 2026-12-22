@@ -1,12 +1,12 @@
-package com.example.whistletranscribe.ui.main
+package com.rootlocalghost.speech.ui.main
 
 import android.content.ContextWrapper
 import android.net.Uri
-import com.example.whistletranscribe.data.AudioImporter
-import com.example.whistletranscribe.data.AudioRecorder
-import com.example.whistletranscribe.data.DataRepository
-import com.example.whistletranscribe.data.TranscriptionResult
-import com.example.whistletranscribe.data.WhistleEngine
+import com.rootlocalghost.speech.data.AudioImporter
+import com.rootlocalghost.speech.data.AudioRecorder
+import com.rootlocalghost.speech.data.DataRepository
+import com.rootlocalghost.speech.data.TranscriptionResult
+import com.rootlocalghost.speech.data.WhistleEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

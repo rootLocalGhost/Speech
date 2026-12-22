@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.ui.main
+package com.rootlocalghost.speech.ui.main
 
 import android.Manifest
 import android.content.ClipData
@@ -81,7 +81,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import com.example.whistletranscribe.data.TranscriptionResult
+import com.rootlocalghost.speech.data.TranscriptionResult
 import java.util.Locale
 
 enum class TranscribeInputMode {

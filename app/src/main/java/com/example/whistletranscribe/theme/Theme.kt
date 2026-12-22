@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.theme
+package com.rootlocalghost.speech.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

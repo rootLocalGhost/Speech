@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.ui.main
+package com.rootlocalghost.speech.ui.main
 
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -48,7 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.whistletranscribe.ui.components.SpeechLogo
+import com.rootlocalghost.speech.ui.components.SpeechLogo
 import kotlin.math.roundToInt
 
 @Composable

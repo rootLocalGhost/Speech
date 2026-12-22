@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.ui.main
+package com.rootlocalghost.speech.ui.main
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -52,10 +52,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.whistletranscribe.data.DefaultDataRepository
-import com.example.whistletranscribe.theme.SpeechTheme
-import com.example.whistletranscribe.ui.components.SpeechLaunchOverlay
-import com.example.whistletranscribe.ui.components.SpeechLogo
+import com.rootlocalghost.speech.data.DefaultDataRepository
+import com.rootlocalghost.speech.theme.SpeechTheme
+import com.rootlocalghost.speech.ui.components.SpeechLaunchOverlay
+import com.rootlocalghost.speech.ui.components.SpeechLogo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

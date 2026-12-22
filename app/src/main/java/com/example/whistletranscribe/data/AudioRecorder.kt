@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.data
+package com.rootlocalghost.speech.data
 
 import android.annotation.SuppressLint
 import android.content.Context

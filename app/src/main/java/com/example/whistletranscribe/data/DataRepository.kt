@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.data
+package com.rootlocalghost.speech.data
 
 import android.content.Context
 import android.net.Uri

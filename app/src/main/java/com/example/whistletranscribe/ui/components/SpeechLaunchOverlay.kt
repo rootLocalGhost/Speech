@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.ui.components
+package com.rootlocalghost.speech.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable

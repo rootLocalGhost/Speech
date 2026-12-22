@@ -1,11 +1,11 @@
-package com.example.whistletranscribe.theme
+package com.rootlocalghost.speech.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
-import com.example.whistletranscribe.R
+import com.rootlocalghost.speech.R
 
 val SpeechFontFamily = FontFamily(
     Font(R.font.google_sans_flex_rounded)

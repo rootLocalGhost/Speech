@@ -1,11 +1,11 @@
-package com.example.whistletranscribe.ui.main
+package com.rootlocalghost.speech.ui.main
 
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.whistletranscribe.data.DataRepository
-import com.example.whistletranscribe.data.TranscriptionResult
+import com.rootlocalghost.speech.data.DataRepository
+import com.rootlocalghost.speech.data.TranscriptionResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

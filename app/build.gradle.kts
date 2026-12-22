@@ -4,14 +4,14 @@ plugins {
 }
 
 android {
-    namespace = "com.example.whistletranscribe"
+    namespace = "com.rootlocalghost.speech"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
         }
     }
     defaultConfig {
-        applicationId = "com.example.whistletranscribe"
+        applicationId = "com.rootlocalghost.speech"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

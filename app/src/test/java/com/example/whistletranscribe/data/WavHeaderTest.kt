@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.data
+package com.rootlocalghost.speech.data
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

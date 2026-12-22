@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.theme
+package com.rootlocalghost.speech.theme
 
 import androidx.compose.ui.graphics.Color
 

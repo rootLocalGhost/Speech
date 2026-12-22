@@ -1,4 +1,4 @@
-package com.example.whistletranscribe.ui.main
+package com.rootlocalghost.speech.ui.main
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -58,7 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.whistletranscribe.data.TranscriptionResult
+import com.rootlocalghost.speech.data.TranscriptionResult
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

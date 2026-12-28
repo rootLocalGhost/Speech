@@ -11,13 +11,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rootlocalghost.speech.data.TranscriptionResult
+import com.rootlocalghost.speech.theme.JetBrainsMonoFontFamily
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -101,7 +103,7 @@ fun TranscriptsScreen(
         ) {
             Surface(
                 shape = CircleShape,
-                color = colorScheme.surfaceContainerHigh,
+                color = colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 TextField(
@@ -178,6 +180,7 @@ fun TranscriptsScreen(
                     if (activeItem != null) {
                         TranscriptDetailPane(
                             item = activeItem,
+                            timestampMode = state.timestampMode,
                             onCopy = { copyText(context, it.text) },
                             onShare = { shareText(context, it) },
                             onDelete = {
@@ -219,6 +222,7 @@ fun TranscriptsScreen(
             ) {
                 TranscriptDetailSheetContent(
                     item = item,
+                    timestampMode = state.timestampMode,
                     onCopy = { copyText(context, item.text) },
                     onShare = { shareText(context, item) },
                     onDelete = {
@@ -239,12 +243,12 @@ private fun TranscriptListItem(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val containerColor = if (selected) {
-        colorScheme.secondaryContainer
+        colorScheme.primaryContainer
     } else {
         colorScheme.surfaceContainerLow
     }
     val contentColor = if (selected) {
-        colorScheme.onSecondaryContainer
+        colorScheme.onPrimaryContainer
     } else {
         colorScheme.onSurface
     }
@@ -276,23 +280,27 @@ private fun TranscriptListItem(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = item.language.uppercase(Locale.ROOT),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) colorScheme.onSecondaryContainer else colorScheme.primary
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFamily = JetBrainsMonoFontFamily
+                    ),
+                    color = if (selected) colorScheme.onPrimaryContainer else colorScheme.tertiary
                 )
             }
 
             Text(
                 text = item.text.ifBlank { "(Empty transcript)" },
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (selected) colorScheme.onSecondaryContainer else colorScheme.onSurfaceVariant,
+                color = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
 
             Text(
                 text = formatTimestamp(item.timestamp),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (selected) colorScheme.onSecondaryContainer.copy(alpha = 0.8f) else colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = JetBrainsMonoFontFamily
+                ),
+                color = if (selected) colorScheme.onPrimaryContainer.copy(alpha = 0.85f) else colorScheme.onSurfaceVariant
             )
         }
     }
@@ -301,6 +309,7 @@ private fun TranscriptListItem(
 @Composable
 private fun TranscriptDetailPane(
     item: TranscriptionResult,
+    timestampMode: String,
     onCopy: (TranscriptionResult) -> Unit,
     onShare: (TranscriptionResult) -> Unit,
     onDelete: () -> Unit,
@@ -321,6 +330,7 @@ private fun TranscriptDetailPane(
         ) {
             TranscriptDetailBody(
                 item = item,
+                timestampMode = timestampMode,
                 onCopy = { onCopy(item) },
                 onShare = { onShare(item) },
                 onDelete = onDelete
@@ -332,6 +342,7 @@ private fun TranscriptDetailPane(
 @Composable
 private fun TranscriptDetailSheetContent(
     item: TranscriptionResult,
+    timestampMode: String,
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit
@@ -346,6 +357,7 @@ private fun TranscriptDetailSheetContent(
     ) {
         TranscriptDetailBody(
             item = item,
+            timestampMode = timestampMode,
             onCopy = onCopy,
             onShare = onShare,
             onDelete = onDelete
@@ -353,9 +365,11 @@ private fun TranscriptDetailSheetContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TranscriptDetailBody(
     item: TranscriptionResult,
+    timestampMode: String,
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit
@@ -370,8 +384,10 @@ private fun TranscriptDetailBody(
         )
         Text(
             text = "${formatTimestamp(item.timestamp)} · ${item.language.uppercase(Locale.ROOT)} · ${String.format(Locale.US, "%.0f", item.ttftMs)} ms TTFT",
-            style = MaterialTheme.typography.labelMedium,
-            color = colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontFamily = JetBrainsMonoFontFamily
+            ),
+            color = colorScheme.tertiary
         )
     }
 
@@ -381,6 +397,29 @@ private fun TranscriptDetailBody(
             style = MaterialTheme.typography.bodyLarge,
             color = colorScheme.onSurface
         )
+    }
+
+    if (timestampMode == "word" && item.words.isNotEmpty()) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            item.words.take(48).forEach { w ->
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = colorScheme.surfaceContainer,
+                    contentColor = colorScheme.onSurfaceVariant
+                ) {
+                    Text(
+                        text = "${w.word} ${String.format(Locale.US, "%.1fs", w.start)}",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = JetBrainsMonoFontFamily
+                        ),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+        }
     }
 
     Row(

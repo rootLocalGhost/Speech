@@ -227,7 +227,6 @@ fun SettingsScreen(
             }
 
             ListItem(
-                headlineContent = { Text("Dynamic color") },
                 supportingContent = { Text("Use wallpaper colors instead of Lime") },
                 trailingContent = {
                     Switch(
@@ -236,7 +235,9 @@ fun SettingsScreen(
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-            )
+            ) {
+                Text("Dynamic color")
+            }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -310,7 +311,6 @@ fun SettingsScreen(
             }
 
             ListItem(
-                headlineContent = { Text("Auto-copy result") },
                 supportingContent = { Text("Copy finished transcripts to clipboard") },
                 trailingContent = {
                     Switch(
@@ -319,7 +319,9 @@ fun SettingsScreen(
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-            )
+            ) {
+                Text("Auto-copy result")
+            }
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(

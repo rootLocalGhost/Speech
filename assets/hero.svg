@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Speech — On-device voice transcription">
+  <defs>
+    <linearGradient id="canvas" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D110A" />
+      <stop offset="100%" stop-color="#151C10" />
+    </linearGradient>
+    <linearGradient id="lime" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D2FF66" />
+      <stop offset="100%" stop-color="#B8F229" />
+    </linearGradient>
+    <radialGradient id="glow" cx="22%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#C3FF38" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#C3FF38" stop-opacity="0" />
+    </radialGradient>
+    <style>
+      .bar { transform-box: fill-box; transform-origin: center; }
+      .b1 { animation: pulse 1.8s ease-in-out infinite 0.0s; }
+      .b2 { animation: pulse 1.8s ease-in-out infinite 0.2s; }
+      .b3 { animation: pulse 1.8s ease-in-out infinite 0.4s; }
+      .b4 { animation: pulse 1.8s ease-in-out infinite 0.6s; }
+      .ring { transform-box: fill-box; transform-origin: center; animation: ring 3.2s ease-out infinite; }
+      @keyframes pulse {
+        0%, 100% { transform: scaleY(0.86); opacity: 0.72; }
+        50% { transform: scaleY(1.16); opacity: 1; }
+      }
+      @keyframes ring {
+        0% { transform: scale(0.92); opacity: 0.35; }
+        100% { transform: scale(1.28); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bar, .ring { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="360" rx="36" fill="url(#canvas)" />
+  <rect x="1.5" y="1.5" width="1197" height="357" rx="34.5" fill="none" stroke="#2C3B22" stroke-width="3" />
+  <rect width="1200" height="360" rx="36" fill="url(#glow)" />
+
+  <!-- Subtle expanding pulse ring behind icon -->
+  <rect class="ring" x="108" y="96" width="168" height="168" rx="44" fill="none" stroke="#C3FF38" stroke-width="2" />
+
+  <!-- App icon mark -->
+  <g transform="translate(108, 96)">
+    <rect width="168" height="168" rx="44" fill="#1F2918" stroke="#C3FF38" stroke-opacity="0.32" stroke-width="2" />
+    <g transform="scale(0.328125)">
+      <rect class="bar b1" x="116" y="216" width="28" height="80" rx="14" fill="url(#lime)" opacity="0.7" />
+      <rect class="bar b2" x="168" y="176" width="28" height="160" rx="14" fill="url(#lime)" opacity="0.9" />
+      <rect x="224" y="128" width="64" height="172" rx="32" fill="url(#lime)" />
+      <rect class="bar b3" x="316" y="176" width="28" height="160" rx="14" fill="url(#lime)" opacity="0.9" />
+      <rect class="bar b4" x="368" y="216" width="28" height="80" rx="14" fill="url(#lime)" opacity="0.7" />
+      <g fill="none" stroke="url(#lime)" stroke-width="24" stroke-linecap="round">
+        <path d="M 192 256 A 64 64 0 0 0 320 256" />
+        <line x1="256" y1="320" x2="256" y2="376" />
+        <line x1="212" y1="376" x2="300" y2="376" />
+      </g>
+    </g>
+  </g>
+
+  <!-- Typography -->
+  <text x="332" y="172" fill="#F1F6EA" font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif" font-size="84" font-weight="700" letter-spacing="-2">Speech</text>
+  <text x="334" y="228" fill="#9DB08E" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="28" font-weight="400">Private, offline voice transcription for Android</text>
+
+  <!-- Decorative ambient soundwave on right -->
+  <g transform="translate(960, 180)" fill="#C3FF38" opacity="0.82">
+    <rect class="bar b1" x="0" y="-22" width="12" height="44" rx="6" />
+    <rect class="bar b2" x="28" y="-52" width="12" height="104" rx="6" />
+    <rect class="bar b3" x="56" y="-82" width="12" height="164" rx="6" />
+    <rect class="bar b4" x="84" y="-44" width="12" height="88" rx="6" />
+    <rect class="bar b1" x="112" y="-64" width="12" height="128" rx="6" />
+    <rect class="bar b2" x="140" y="-28" width="12" height="56" rx="6" />
+  </g>
+</svg>

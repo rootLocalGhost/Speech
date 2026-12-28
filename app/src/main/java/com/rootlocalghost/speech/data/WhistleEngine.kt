@@ -1,6 +1,7 @@
 package com.rootlocalghost.speech.data
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.Dispatchers
@@ -142,7 +143,7 @@ class WhistleEngine(private val context: Context) {
                     Triple(stdoutDeferred.await(), stderrDeferred.await(), exitCode)
                 }
             } ?: run {
-                started.destroyForcibly()
+                forceStop(started)
                 return@withContext Result.failure(IllegalStateException("Transcription timed out."))
             }
 
@@ -198,11 +199,19 @@ class WhistleEngine(private val context: Context) {
                 )
             )
         } catch (e: Exception) {
-            process?.destroyForcibly()
+            process?.let(::forceStop)
             Log.e(TAG, "Transcription failed", e)
             Result.failure(e)
         } finally {
             process?.destroy()
+        }
+    }
+
+    private fun forceStop(process: Process) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            process.destroyForcibly()
+        } else {
+            process.destroy()
         }
     }
 }

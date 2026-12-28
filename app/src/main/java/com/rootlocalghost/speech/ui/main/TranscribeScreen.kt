@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -82,6 +84,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.rootlocalghost.speech.data.TranscriptionResult
+import com.rootlocalghost.speech.theme.JetBrainsMonoFontFamily
 import java.util.Locale
 
 enum class TranscribeInputMode {
@@ -201,6 +204,7 @@ fun TranscribeScreen(
                     TranscriptResultPane(
                         result = state.lastResult,
                         isTranscribing = state.isTranscribing,
+                        timestampMode = state.timestampMode,
                         onCopy = { copyToClipboard(context, it) },
                         onShare = { shareTranscript(context, it) }
                     )
@@ -228,6 +232,7 @@ fun TranscribeScreen(
                     TranscriptResultPane(
                         result = state.lastResult,
                         isTranscribing = state.isTranscribing,
+                        timestampMode = state.timestampMode,
                         onCopy = { copyToClipboard(context, it) },
                         onShare = { shareTranscript(context, it) }
                     )
@@ -356,7 +361,7 @@ private fun MicCaptureStage(
     val motionScheme = MaterialTheme.motionScheme
 
     val stageColor by animateColorAsState(
-        targetValue = if (isRecording) colorScheme.errorContainer.copy(alpha = 0.35f)
+        targetValue = if (isRecording) colorScheme.errorContainer
         else colorScheme.surfaceContainerLow,
         animationSpec = motionScheme.defaultEffectsSpec(),
         label = "stage_color"
@@ -375,13 +380,13 @@ private fun MicCaptureStage(
     )
 
     val buttonRadius by animateDpAsState(
-        targetValue = if (isRecording) 24.dp else 48.dp,
+        targetValue = if (isRecording) 20.dp else 48.dp,
         animationSpec = motionScheme.defaultSpatialSpec(),
         label = "record_btn_radius"
     )
 
     val buttonScale by animateFloatAsState(
-        targetValue = if (isRecording) 1.06f else 1f,
+        targetValue = if (isRecording) 1.05f else 1f,
         animationSpec = motionScheme.defaultSpatialSpec(),
         label = "record_btn_scale"
     )
@@ -405,18 +410,19 @@ private fun MicCaptureStage(
                 Text(
                     text = formatDuration(durationSeconds),
                     style = MaterialTheme.typography.displayMedium.copy(
+                        fontFamily = JetBrainsMonoFontFamily,
                         fontFeatureSettings = "tnum"
                     ),
-                    color = if (isRecording) colorScheme.error else colorScheme.onSurface
+                    color = if (isRecording) colorScheme.onErrorContainer else colorScheme.onSurface
                 )
                 Text(
                     text = when {
-                        isTranscribing -> "Transcribing on NPU..."
+                        isTranscribing -> "Transcribing on device..."
                         isRecording -> "Listening — tap to stop"
                         else -> "Tap to start recording"
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onSurfaceVariant,
+                    color = if (isRecording) colorScheme.onErrorContainer else colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
             }
@@ -485,7 +491,7 @@ private fun WaveformVisualizer(
             val x = index * (barWidth + gap)
             val barHeight = (size.height * value).coerceAtLeast(6.dp.toPx())
             drawRoundRect(
-                color = if (value > 0.15f) barColor else trackColor,
+                color = if (value > 0.14f) barColor else trackColor,
                 topLeft = Offset(x, centerY - barHeight / 2f),
                 size = Size(barWidth, barHeight),
                 cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
@@ -518,8 +524,8 @@ private fun FileImportStage(
         ) {
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = colorScheme.secondaryContainer,
-                contentColor = colorScheme.onSecondaryContainer,
+                color = colorScheme.primaryContainer,
+                contentColor = colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(64.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -598,11 +604,12 @@ private fun FileImportStage(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun TranscriptResultPane(
     result: TranscriptionResult?,
     isTranscribing: Boolean,
+    timestampMode: String,
     onCopy: (String) -> Unit,
     onShare: (TranscriptionResult) -> Unit
 ) {
@@ -632,7 +639,7 @@ private fun TranscriptResultPane(
                             color = colorScheme.onSurface
                         )
                         Text(
-                            text = "Running on-device inference...",
+                            text = "Running offline inference...",
                             style = MaterialTheme.typography.bodySmall,
                             color = colorScheme.onSurfaceVariant
                         )
@@ -654,8 +661,10 @@ private fun TranscriptResultPane(
                         )
                         Text(
                             text = "${result.language.uppercase(Locale.ROOT)} · ${String.format(Locale.US, "%.0f", result.ttftMs)} ms TTFT · ${String.format(Locale.US, "%.1f", result.decodeTps)} tok/s",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFamily = JetBrainsMonoFontFamily
+                            ),
+                            color = colorScheme.tertiary
                         )
                     }
 
@@ -673,6 +682,39 @@ private fun TranscriptResultPane(
                         text = result.text.ifBlank { "(No speech detected)" },
                         style = MaterialTheme.typography.bodyLarge,
                         color = colorScheme.onSurface
+                    )
+                }
+
+                if (timestampMode == "word" && result.words.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        result.words.take(48).forEach { w ->
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = colorScheme.surfaceContainer,
+                                contentColor = colorScheme.onSurfaceVariant
+                            ) {
+                                Text(
+                                    text = "${w.word} ${String.format(Locale.US, "%.1fs", w.start)}",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFamily = JetBrainsMonoFontFamily
+                                    ),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                } else if (timestampMode == "segment" && result.words.isNotEmpty()) {
+                    val start = result.words.first().start
+                    val end = result.words.last().end
+                    Text(
+                        text = String.format(Locale.US, "Segment: %.2fs – %.2fs (%d words)", start, end, result.words.size),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = JetBrainsMonoFontFamily
+                        ),
+                        color = colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -708,7 +750,7 @@ private fun formatDuration(seconds: Int): String {
 }
 
 private fun resolveFileName(context: Context, uri: Uri): String? {
-    context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
         val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
         if (nameIndex >= 0 && cursor.moveToFirst()) {
             return cursor.getString(nameIndex)

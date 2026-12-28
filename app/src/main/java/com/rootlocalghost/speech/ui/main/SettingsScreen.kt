@@ -1,6 +1,5 @@
 package com.rootlocalghost.speech.ui.main
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -29,11 +29,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -46,8 +46,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.rootlocalghost.speech.BuildConfig
+import com.rootlocalghost.speech.data.AppChangelog
+import com.rootlocalghost.speech.data.AppFontOption
+import com.rootlocalghost.speech.data.ThemeMode
+import com.rootlocalghost.speech.theme.JetBrainsMonoFontFamily
 import com.rootlocalghost.speech.ui.components.SpeechLogo
 import kotlin.math.roundToInt
 
@@ -55,6 +59,7 @@ import kotlin.math.roundToInt
 fun SettingsScreen(
     state: UiState,
     onSetThemeMode: (ThemeMode) -> Unit,
+    onSetFontOption: (AppFontOption) -> Unit,
     onToggleDynamicColor: () -> Unit,
     onToggleAutoCopy: () -> Unit,
     onSetVadSensitivity: (Float) -> Unit,
@@ -63,9 +68,9 @@ fun SettingsScreen(
     onClearAllTranscripts: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
     var showClearDialog by remember { mutableStateOf(false) }
+    var showChangelogDialog by remember { mutableStateOf(false) }
 
     if (showClearDialog) {
         AlertDialog(
@@ -80,7 +85,7 @@ fun SettingsScreen(
             title = { Text("Clear all transcripts?") },
             text = {
                 Text(
-                    text = "This will permanently delete all ${state.transcripts.size} saved transcriptions.",
+                    text = "This permanently deletes all ${state.transcripts.size} saved transcriptions.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -89,7 +94,6 @@ fun SettingsScreen(
                     onClick = {
                         onClearAllTranscripts()
                         showClearDialog = false
-                        Toast.makeText(context, "Transcripts cleared", Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = colorScheme.error)
                 ) {
@@ -104,6 +108,55 @@ fun SettingsScreen(
         )
     }
 
+    if (showChangelogDialog) {
+        AlertDialog(
+            onDismissRequest = { showChangelogDialog = false },
+            icon = {
+                Icon(
+                    imageVector = Icons.Filled.NewReleases,
+                    contentDescription = null,
+                    tint = colorScheme.tertiary
+                )
+            },
+            title = { Text("Changelog") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    AppChangelog.entries.forEach { entry ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = "v${entry.version} · ${entry.date}",
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontFamily = JetBrainsMonoFontFamily
+                                ),
+                                color = colorScheme.tertiary
+                            )
+                            Text(
+                                text = entry.summary,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colorScheme.onSurface
+                            )
+                            entry.changes.forEach { bullet ->
+                                Text(
+                                    text = "• $bullet",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showChangelogDialog = false }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -112,7 +165,7 @@ fun SettingsScreen(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // Brand & Engine Identity
+        // Brand identity card
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = colorScheme.surfaceContainerLow,
@@ -135,20 +188,22 @@ fun SettingsScreen(
                         color = colorScheme.onSurface
                     )
                     Text(
-                        text = "On-device Whistle ASR · NPU Accelerated",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Offline Whistle ASR",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontFamily = JetBrainsMonoFontFamily
+                        ),
                         color = colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
 
-        // Appearance Section
+        // Appearance section
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = "Appearance",
                 style = MaterialTheme.typography.titleMedium,
-                color = colorScheme.primary
+                color = colorScheme.tertiary
             )
 
             SingleChoiceSegmentedButtonRow(
@@ -157,7 +212,8 @@ fun SettingsScreen(
                 val modes = listOf(
                     ThemeMode.SYSTEM to "System",
                     ThemeMode.LIGHT to "Light",
-                    ThemeMode.DARK to "Dark"
+                    ThemeMode.DARK to "Dark",
+                    ThemeMode.BLACK to "Black"
                 )
                 modes.forEachIndexed { index, (mode, label) ->
                     SegmentedButton(
@@ -171,7 +227,8 @@ fun SettingsScreen(
             }
 
             ListItem(
-                supportingContent = { Text("Adapt palette to your wallpaper") },
+                headlineContent = { Text("Dynamic color") },
+                supportingContent = { Text("Use wallpaper colors instead of Lime") },
                 trailingContent = {
                     Switch(
                         checked = state.isDynamicColorEnabled,
@@ -179,19 +236,47 @@ fun SettingsScreen(
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-            ) {
-                Text("Dynamic color")
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Font family",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colorScheme.onSurface
+                )
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(end = 8.dp)
+                ) {
+                    items(AppFontOption.entries, key = { it.name }) { option ->
+                        val selected = state.fontOption == option
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSetFontOption(option) },
+                            label = { Text(option.label) },
+                            leadingIcon = if (selected) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            } else null
+                        )
+                    }
+                }
             }
         }
 
         HorizontalDivider(color = colorScheme.outlineVariant)
 
-        // Transcription Section
+        // Transcription section
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = "Transcription",
                 style = MaterialTheme.typography.titleMedium,
-                color = colorScheme.primary
+                color = colorScheme.tertiary
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -225,6 +310,7 @@ fun SettingsScreen(
             }
 
             ListItem(
+                headlineContent = { Text("Auto-copy result") },
                 supportingContent = { Text("Copy finished transcripts to clipboard") },
                 trailingContent = {
                     Switch(
@@ -233,9 +319,7 @@ fun SettingsScreen(
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-            ) {
-                Text("Auto-copy result")
-            }
+            )
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(
@@ -249,19 +333,16 @@ fun SettingsScreen(
                     )
                     Text(
                         text = "${(state.vadSensitivity * 100).roundToInt()}%",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colorScheme.primary
-                    )
-                }
-                val sliderState = remember(state.vadSensitivity) {
-                    SliderState(
-                        value = state.vadSensitivity,
-                        trackRange = 0.1f..1.0f
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontFamily = JetBrainsMonoFontFamily
+                        ),
+                        color = colorScheme.tertiary
                     )
                 }
                 Slider(
-                    state = sliderState,
-                    onValueChange = onSetVadSensitivity
+                    value = state.vadSensitivity,
+                    onValueChange = onSetVadSensitivity,
+                    valueRange = 0.1f..1.0f
                 )
             }
 
@@ -294,13 +375,28 @@ fun SettingsScreen(
 
         HorizontalDivider(color = colorScheme.outlineVariant)
 
-        // Data Management
+        // Release notes & data management
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "Data",
+                text = "About & Data",
                 style = MaterialTheme.typography.titleMedium,
-                color = colorScheme.primary
+                color = colorScheme.tertiary
             )
+
+            OutlinedButton(
+                onClick = { showChangelogDialog = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.NewReleases,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("What's New (v${BuildConfig.VERSION_NAME})")
+            }
 
             FilledTonalButton(
                 onClick = { showClearDialog = true },

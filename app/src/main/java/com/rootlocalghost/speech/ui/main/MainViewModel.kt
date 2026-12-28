@@ -4,8 +4,11 @@ import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rootlocalghost.speech.data.AppFontOption
 import com.rootlocalghost.speech.data.DataRepository
+import com.rootlocalghost.speech.data.ThemeMode
 import com.rootlocalghost.speech.data.TranscriptionResult
+import com.rootlocalghost.speech.data.UserSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,12 +20,6 @@ enum class NavTab {
     TRANSCRIBE,
     TRANSCRIPTS,
     SETTINGS
-}
-
-enum class ThemeMode {
-    SYSTEM,
-    DARK,
-    LIGHT
 }
 
 @Immutable
@@ -38,8 +35,11 @@ data class UiState(
     val importedFileUri: Uri? = null,
     val importedFileName: String? = null,
     val errorMessage: String? = null,
+    val statusMessage: String? = null,
+    val pendingAutoCopyText: String? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val isDynamicColorEnabled: Boolean = true,
+    val fontOption: AppFontOption = AppFontOption.GOOGLE_SANS_FLEX,
+    val isDynamicColorEnabled: Boolean = false,
     val isAutoCopyEnabled: Boolean = true,
     val vadSensitivity: Float = 0.75f,
     val timestampMode: String = "word"
@@ -48,25 +48,27 @@ data class UiState(
 class MainViewModel(private val repository: DataRepository) : ViewModel() {
 
     private val _currentTab = MutableStateFlow(NavTab.TRANSCRIBE)
-    private val _selectedLanguage = MutableStateFlow("en")
     private val _importedFileUri = MutableStateFlow<Uri?>(null)
     private val _importedFileName = MutableStateFlow<String?>(null)
     private val _errorMessage = MutableStateFlow<String?>(null)
-    private val _themeMode = MutableStateFlow(ThemeMode.SYSTEM)
-    private val _isDynamicColorEnabled = MutableStateFlow(true)
-    private val _isAutoCopyEnabled = MutableStateFlow(true)
-    private val _vadSensitivity = MutableStateFlow(0.75f)
-    private val _timestampMode = MutableStateFlow("word")
+    private val _statusMessage = MutableStateFlow<String?>(null)
+    private val _pendingAutoCopyText = MutableStateFlow<String?>(null)
+
+    private val settingsState: StateFlow<UserSettings> = repository.settingsFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = UserSettings()
+        )
 
     val uiState: StateFlow<UiState> = combine(
         combine(
             _currentTab,
             repository.audioRecorder.isRecording,
             repository.audioRecorder.durationSeconds,
-            repository.audioRecorder.amplitude,
-            _selectedLanguage
-        ) { tab, rec, dur, amp, lang ->
-            Tuple5(tab, rec, dur, amp, lang)
+            repository.audioRecorder.amplitude
+        ) { tab, rec, dur, amp ->
+            RecordingGroup(tab, rec, dur, amp)
         },
         combine(
             repository.isTranscribing,
@@ -75,36 +77,37 @@ class MainViewModel(private val repository: DataRepository) : ViewModel() {
             _importedFileUri,
             _importedFileName
         ) { transcribing, result, list, uri, fileName ->
-            Tuple5(transcribing, result, list, uri, fileName)
+            TranscriptionGroup(transcribing, result, list, uri, fileName)
         },
         combine(
             _errorMessage,
-            _themeMode,
-            _isDynamicColorEnabled,
-            _isAutoCopyEnabled,
-            _vadSensitivity
-        ) { err, theme, dynamic, autoCopy, vad ->
-            Tuple5(err, theme, dynamic, autoCopy, vad)
+            _statusMessage,
+            _pendingAutoCopyText
+        ) { err, status, autoCopyText ->
+            FeedbackGroup(err, status, autoCopyText)
         },
-        _timestampMode
-    ) { group1, group2, group3, timestamp ->
+        settingsState
+    ) { rec, trans, feedback, settings ->
         UiState(
-            currentTab = group1.v1,
-            isRecording = group1.v2,
-            recordingDurationSeconds = group1.v3,
-            recordingAmplitude = group1.v4,
-            selectedLanguage = group1.v5,
-            isTranscribing = group2.v1,
-            lastResult = group2.v2,
-            transcripts = group2.v3,
-            importedFileUri = group2.v4,
-            importedFileName = group2.v5,
-            errorMessage = group3.v1,
-            themeMode = group3.v2,
-            isDynamicColorEnabled = group3.v3,
-            isAutoCopyEnabled = group3.v4,
-            vadSensitivity = group3.v5,
-            timestampMode = timestamp
+            currentTab = rec.tab,
+            isRecording = rec.isRecording,
+            recordingDurationSeconds = rec.durationSeconds,
+            recordingAmplitude = rec.amplitude,
+            selectedLanguage = settings.selectedLanguage,
+            isTranscribing = trans.isTranscribing,
+            lastResult = trans.currentResult,
+            transcripts = trans.transcripts,
+            importedFileUri = trans.importedFileUri,
+            importedFileName = trans.importedFileName,
+            errorMessage = feedback.errorMessage,
+            statusMessage = feedback.statusMessage,
+            pendingAutoCopyText = feedback.pendingAutoCopyText,
+            themeMode = settings.themeMode,
+            fontOption = settings.fontOption,
+            isDynamicColorEnabled = settings.isDynamicColorEnabled,
+            isAutoCopyEnabled = settings.isAutoCopyEnabled,
+            vadSensitivity = settings.vadSensitivity,
+            timestampMode = settings.timestampMode
         )
     }.stateIn(
         scope = viewModelScope,
@@ -123,23 +126,32 @@ class MainViewModel(private val repository: DataRepository) : ViewModel() {
     }
 
     fun selectLanguage(lang: String) {
-        _selectedLanguage.value = lang
+        viewModelScope.launch {
+            repository.setLanguage(lang)
+        }
     }
 
     fun startRecording() {
         _errorMessage.value = null
-        repository.audioRecorder.startRecording()
+        val file = repository.audioRecorder.startRecording(settingsState.value.vadSensitivity)
+        if (file == null) {
+            _errorMessage.value = "Could not start microphone recording."
+        }
     }
 
     fun stopRecording() {
-        val recordedFile = repository.audioRecorder.stopRecording()
-        if (recordedFile != null && recordedFile.exists()) {
-            viewModelScope.launch {
-                val lang = _selectedLanguage.value.takeIf { it != "auto" }
+        viewModelScope.launch {
+            val recordedFile = repository.audioRecorder.stopRecording()
+            if (recordedFile != null && recordedFile.exists()) {
+                val lang = settingsState.value.selectedLanguage.takeIf { it != "auto" }
                 val result = repository.transcribeRecordedFile(recordedFile, lang)
-                result.onFailure {
+                result.onSuccess { transcript ->
+                    handleAutoCopyIfEnabled(transcript)
+                }.onFailure {
                     _errorMessage.value = "Transcription error: ${it.message}"
                 }
+            } else {
+                _errorMessage.value = "Recording was too short or empty."
             }
         }
     }
@@ -153,68 +165,118 @@ class MainViewModel(private val repository: DataRepository) : ViewModel() {
     fun transcribeSelectedFile() {
         val uri = _importedFileUri.value ?: return
         viewModelScope.launch {
-            val lang = _selectedLanguage.value.takeIf { it != "auto" }
+            val lang = settingsState.value.selectedLanguage.takeIf { it != "auto" }
             val result = repository.transcribeImportedUri(uri, lang)
-            result.onSuccess {
+            result.onSuccess { transcript ->
                 _currentTab.value = NavTab.TRANSCRIBE
+                handleAutoCopyIfEnabled(transcript)
             }.onFailure {
                 _errorMessage.value = "Import error: ${it.message}"
             }
         }
     }
 
+    private fun handleAutoCopyIfEnabled(transcript: TranscriptionResult) {
+        if (settingsState.value.isAutoCopyEnabled && transcript.text.isNotBlank()) {
+            _pendingAutoCopyText.value = transcript.text
+            _statusMessage.value = "Transcript copied to clipboard"
+        }
+    }
+
+    fun consumePendingAutoCopy() {
+        _pendingAutoCopyText.value = null
+    }
+
     fun clearError() {
         _errorMessage.value = null
     }
 
+    fun clearStatusMessage() {
+        _statusMessage.value = null
+    }
+
     fun deleteTranscript(id: String) {
-        repository.deleteTranscript(id)
+        viewModelScope.launch {
+            repository.deleteTranscript(id)
+        }
     }
 
     fun clearAllTranscripts() {
-        repository.transcripts.value.forEach {
-            repository.deleteTranscript(it.id)
+        viewModelScope.launch {
+            repository.clearAllTranscripts()
+            _statusMessage.value = "All transcripts cleared"
         }
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        _themeMode.value = mode
+        viewModelScope.launch {
+            repository.setThemeMode(mode)
+        }
     }
 
-    fun toggleThemeMode() {
-        _themeMode.value = when (_themeMode.value) {
-            ThemeMode.SYSTEM -> ThemeMode.DARK
-            ThemeMode.DARK -> ThemeMode.LIGHT
-            ThemeMode.LIGHT -> ThemeMode.SYSTEM
+    fun cycleThemeMode() {
+        val next = when (settingsState.value.themeMode) {
+            ThemeMode.SYSTEM -> ThemeMode.LIGHT
+            ThemeMode.LIGHT -> ThemeMode.DARK
+            ThemeMode.DARK -> ThemeMode.BLACK
+            ThemeMode.BLACK -> ThemeMode.SYSTEM
+        }
+        setThemeMode(next)
+    }
+
+    fun setFontOption(option: AppFontOption) {
+        viewModelScope.launch {
+            repository.setFontOption(option)
         }
     }
 
     fun toggleDynamicColor() {
-        _isDynamicColorEnabled.value = !_isDynamicColorEnabled.value
+        viewModelScope.launch {
+            repository.setDynamicColor(!settingsState.value.isDynamicColorEnabled)
+        }
     }
 
     fun toggleAutoCopy() {
-        _isAutoCopyEnabled.value = !_isAutoCopyEnabled.value
+        viewModelScope.launch {
+            repository.setAutoCopy(!settingsState.value.isAutoCopyEnabled)
+        }
     }
 
     fun setVadSensitivity(value: Float) {
-        _vadSensitivity.value = value
+        viewModelScope.launch {
+            repository.setVadSensitivity(value)
+        }
     }
 
     fun setTimestampMode(mode: String) {
-        _timestampMode.value = mode
+        viewModelScope.launch {
+            repository.setTimestampMode(mode)
+        }
     }
 
     override fun onCleared() {
         super.onCleared()
-        repository.audioRecorder.stopRecording()
+        repository.audioRecorder.release()
     }
 }
 
-private data class Tuple5<A, B, C, D, E>(
-    val v1: A,
-    val v2: B,
-    val v3: C,
-    val v4: D,
-    val v5: E
+private data class RecordingGroup(
+    val tab: NavTab,
+    val isRecording: Boolean,
+    val durationSeconds: Int,
+    val amplitude: Float
+)
+
+private data class TranscriptionGroup(
+    val isTranscribing: Boolean,
+    val currentResult: TranscriptionResult?,
+    val transcripts: List<TranscriptionResult>,
+    val importedFileUri: Uri?,
+    val importedFileName: String?
+)
+
+private data class FeedbackGroup(
+    val errorMessage: String?,
+    val statusMessage: String?,
+    val pendingAutoCopyText: String?
 )

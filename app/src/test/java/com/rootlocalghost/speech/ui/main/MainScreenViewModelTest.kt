@@ -2,13 +2,17 @@ package com.rootlocalghost.speech.ui.main
 
 import android.content.ContextWrapper
 import android.net.Uri
+import com.rootlocalghost.speech.data.AppFontOption
 import com.rootlocalghost.speech.data.AudioImporter
 import com.rootlocalghost.speech.data.AudioRecorder
 import com.rootlocalghost.speech.data.DataRepository
+import com.rootlocalghost.speech.data.ThemeMode
 import com.rootlocalghost.speech.data.TranscriptionResult
+import com.rootlocalghost.speech.data.UserSettings
 import com.rootlocalghost.speech.data.WhistleEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,11 +52,14 @@ class MainScreenViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun uiState_initialState_hasDefaultValues() = runTest {
+    fun uiState_initialState_hasLimeDefaults() = runTest {
         val viewModel = MainViewModel(FakeDataRepository())
         val state = viewModel.uiState.first()
         assertEquals(NavTab.TRANSCRIBE, state.currentTab)
         assertEquals("en", state.selectedLanguage)
+        assertEquals(ThemeMode.SYSTEM, state.themeMode)
+        assertEquals(AppFontOption.GOOGLE_SANS_FLEX, state.fontOption)
+        assertEquals(false, state.isDynamicColorEnabled)
         assertEquals(false, state.isRecording)
         assertEquals(false, state.isTranscribing)
     }
@@ -74,6 +81,46 @@ class MainScreenViewModelTest {
         advanceUntilIdle()
         assertEquals("es", viewModel.uiState.value.selectedLanguage)
     }
+
+    @Test
+    fun cycleThemeMode_cyclesThroughAllFourModes() = runTest {
+        val viewModel = MainViewModel(FakeDataRepository())
+        backgroundScope.launch { viewModel.uiState.collect() }
+
+        viewModel.cycleThemeMode()
+        advanceUntilIdle()
+        assertEquals(ThemeMode.LIGHT, viewModel.uiState.value.themeMode)
+
+        viewModel.cycleThemeMode()
+        advanceUntilIdle()
+        assertEquals(ThemeMode.DARK, viewModel.uiState.value.themeMode)
+
+        viewModel.cycleThemeMode()
+        advanceUntilIdle()
+        assertEquals(ThemeMode.BLACK, viewModel.uiState.value.themeMode)
+
+        viewModel.cycleThemeMode()
+        advanceUntilIdle()
+        assertEquals(ThemeMode.SYSTEM, viewModel.uiState.value.themeMode)
+    }
+
+    @Test
+    fun setFontOption_updatesFont() = runTest {
+        val viewModel = MainViewModel(FakeDataRepository())
+        backgroundScope.launch { viewModel.uiState.collect() }
+        viewModel.setFontOption(AppFontOption.JETBRAINS_MONO)
+        advanceUntilIdle()
+        assertEquals(AppFontOption.JETBRAINS_MONO, viewModel.uiState.value.fontOption)
+    }
+
+    @Test
+    fun toggleDynamicColor_updatesFlag() = runTest {
+        val viewModel = MainViewModel(FakeDataRepository())
+        backgroundScope.launch { viewModel.uiState.collect() }
+        viewModel.toggleDynamicColor()
+        advanceUntilIdle()
+        assertEquals(true, viewModel.uiState.value.isDynamicColorEnabled)
+    }
 }
 
 private class FakeDataRepository : DataRepository {
@@ -92,6 +139,9 @@ private class FakeDataRepository : DataRepository {
     private val _isTranscribing = MutableStateFlow(false)
     override val isTranscribing: StateFlow<Boolean> = _isTranscribing.asStateFlow()
 
+    private val _settings = MutableStateFlow(UserSettings())
+    override val settingsFlow: Flow<UserSettings> = _settings.asStateFlow()
+
     override suspend fun initialize() {}
 
     override suspend fun transcribeRecordedFile(file: File, language: String?): Result<TranscriptionResult> {
@@ -104,7 +154,40 @@ private class FakeDataRepository : DataRepository {
         return Result.success(result)
     }
 
-    override fun deleteTranscript(id: String) {
+    override suspend fun deleteTranscript(id: String) {
         _transcripts.value = _transcripts.value.filter { it.id != id }
+    }
+
+    override suspend fun clearAllTranscripts() {
+        _transcripts.value = emptyList()
+        _currentResult.value = null
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        _settings.value = _settings.value.copy(themeMode = mode)
+    }
+
+    override suspend fun setFontOption(option: AppFontOption) {
+        _settings.value = _settings.value.copy(fontOption = option)
+    }
+
+    override suspend fun setDynamicColor(enabled: Boolean) {
+        _settings.value = _settings.value.copy(isDynamicColorEnabled = enabled)
+    }
+
+    override suspend fun setLanguage(language: String) {
+        _settings.value = _settings.value.copy(selectedLanguage = language)
+    }
+
+    override suspend fun setAutoCopy(enabled: Boolean) {
+        _settings.value = _settings.value.copy(isAutoCopyEnabled = enabled)
+    }
+
+    override suspend fun setVadSensitivity(value: Float) {
+        _settings.value = _settings.value.copy(vadSensitivity = value)
+    }
+
+    override suspend fun setTimestampMode(mode: String) {
+        _settings.value = _settings.value.copy(timestampMode = mode)
     }
 }

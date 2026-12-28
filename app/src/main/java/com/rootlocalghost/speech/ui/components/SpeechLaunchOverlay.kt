@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Shows the launch animation and calls [onFinished] when it exits. */
+/** Shows the launch splash overlay matching the active app theme. */
 @Composable
 fun SpeechLaunchOverlay(
     onFinished: () -> Unit,
@@ -46,15 +46,14 @@ fun SpeechLaunchOverlay(
 
     var visible by remember { mutableStateOf(true) }
 
-    val containerScale = remember { Animatable(0.72f) }
+    val containerScale = remember { Animatable(0.76f) }
     val waveProgress = remember { Animatable(0f) }
 
     val ripple1 = remember { Animatable(0f) }
     val ripple2 = remember { Animatable(0f) }
-    val ripple3 = remember { Animatable(0f) }
 
     val titleAlpha = remember { Animatable(0f) }
-    val titleOffsetY = remember { Animatable(24f) }
+    val titleOffsetY = remember { Animatable(20f) }
     val badgeAlpha = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
@@ -63,44 +62,37 @@ fun SpeechLaunchOverlay(
         val effectsSpec = motionScheme.defaultEffectsSpec<Float>()
 
         launch { containerScale.animateTo(1f, spatialSpring) }
-
         launch {
-            ripple1.animateTo(1f, tween(durationMillis = 1200, easing = FastOutSlowInEasing))
+            ripple1.animateTo(1f, tween(durationMillis = 900, easing = FastOutSlowInEasing))
         }
         launch {
-            delay(180)
-            ripple2.animateTo(1f, tween(durationMillis = 1200, easing = FastOutSlowInEasing))
+            delay(160)
+            ripple2.animateTo(1f, tween(durationMillis = 900, easing = FastOutSlowInEasing))
+        }
+        launch {
+            delay(90)
+            waveProgress.animateTo(1f, fastSpatialSpring)
         }
         launch {
             delay(360)
-            ripple3.animateTo(1f, tween(durationMillis = 1200, easing = FastOutSlowInEasing))
-        }
-
-        launch {
-            delay(120)
-            waveProgress.animateTo(1f, fastSpatialSpring)
-        }
-
-        launch {
-            delay(760)
             launch { titleAlpha.animateTo(1f, effectsSpec) }
             launch { titleOffsetY.animateTo(0f, spatialSpring) }
         }
         launch {
-            delay(1050)
+            delay(540)
             badgeAlpha.animateTo(1f, effectsSpec)
         }
 
-        delay(2350)
+        delay(1250)
         visible = false
-        delay(420)
+        delay(320)
         onFinished()
     }
 
     AnimatedVisibility(
         visible = visible,
         exit = fadeOut(animationSpec = motionScheme.defaultEffectsSpec()) +
-            scaleOut(targetScale = 1.04f, animationSpec = motionScheme.defaultSpatialSpec()),
+            scaleOut(targetScale = 1.03f, animationSpec = motionScheme.defaultSpatialSpec()),
         modifier = modifier.fillMaxSize()
     ) {
         Box(
@@ -109,20 +101,19 @@ fun SpeechLaunchOverlay(
                 .background(colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
-            Canvas(modifier = Modifier.size(340.dp)) {
+            Canvas(modifier = Modifier.size(300.dp)) {
                 val maxR = size.minDimension / 2f
                 listOf(
                     ripple1.value to colorScheme.primary,
-                    ripple2.value to colorScheme.tertiary,
-                    ripple3.value to colorScheme.secondary
+                    ripple2.value to colorScheme.tertiary
                 ).forEach { (progress, ringColor) ->
                     if (progress > 0f && progress < 1f) {
-                        val radius = (54.dp.toPx()) + (maxR - 54.dp.toPx()) * progress
-                        val alpha = (1f - progress) * 0.28f
+                        val radius = 56.dp.toPx() + (maxR - 56.dp.toPx()) * progress
+                        val alpha = (1f - progress) * 0.34f
                         drawCircle(
                             color = ringColor.copy(alpha = alpha),
                             radius = radius,
-                            style = Stroke(width = (2.dp.toPx()) * (1f - progress * 0.5f))
+                            style = Stroke(width = 2.dp.toPx() * (1f - progress * 0.5f))
                         )
                     }
                 }
@@ -134,7 +125,7 @@ fun SpeechLaunchOverlay(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(136.dp)
+                        .size(124.dp)
                         .graphicsLayer {
                             scaleX = containerScale.value
                             scaleY = containerScale.value
@@ -142,14 +133,14 @@ fun SpeechLaunchOverlay(
                     contentAlignment = Alignment.Center
                 ) {
                     SpeechLogo(
-                        modifier = Modifier.size(136.dp),
+                        modifier = Modifier.size(124.dp),
                         drawBackground = true,
                         animated = false,
                         waveProgress = waveProgress.value
                     )
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -165,22 +156,22 @@ fun SpeechLaunchOverlay(
                         color = colorScheme.onSurface
                     )
                     Text(
-                        text = "On-Device Voice Intelligence",
+                        text = "Private On-Device Transcription",
                         style = MaterialTheme.typography.bodyLarge,
                         color = colorScheme.onSurfaceVariant
                     )
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Surface(
                     shape = CircleShape,
-                    color = colorScheme.tertiaryContainer,
-                    contentColor = colorScheme.onTertiaryContainer,
+                    color = colorScheme.primaryContainer,
+                    contentColor = colorScheme.onPrimaryContainer,
                     modifier = Modifier.alpha(badgeAlpha.value)
                 ) {
                     Text(
-                        text = "NPU Accelerated",
+                        text = "Offline · Whistle Engine",
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                     )

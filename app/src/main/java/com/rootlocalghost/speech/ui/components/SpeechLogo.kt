@@ -23,7 +23,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.PI
 import kotlin.math.sin
 
-/** Draws the microphone mark with optional sound-wave animation. */
+private val LogoBgTop = Color(0xFF1F2918)
+private val LogoBgBottom = Color(0xFF0D110A)
+private val LogoLimeTop = Color(0xFFD2FF66)
+private val LogoLimeBottom = Color(0xFFB8F229)
+
+/** Draws the signature lime microphone mark with optional soundwave animation. */
 @Composable
 fun SpeechLogo(
     modifier: Modifier = Modifier,
@@ -37,7 +42,7 @@ fun SpeechLogo(
             initialValue = 0f,
             targetValue = (2f * PI).toFloat(),
             animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 2400, easing = LinearEasing),
+                animation = tween(durationMillis = 2200, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
             ),
             label = "resonance_phase"
@@ -52,7 +57,7 @@ fun SpeechLogo(
 
         if (drawBackground) {
             val bgGradient = Brush.linearGradient(
-                colors = listOf(Color(0xFFFF3B30), Color(0xFFD90429)),
+                colors = listOf(LogoBgTop, LogoBgBottom),
                 start = Offset(0f, 0f),
                 end = Offset(512f * s, 512f * s)
             )
@@ -64,7 +69,7 @@ fun SpeechLogo(
             )
 
             drawRoundRect(
-                color = Color.White.copy(alpha = 0.2f),
+                color = LogoLimeTop.copy(alpha = 0.28f),
                 topLeft = Offset(28f * s, 28f * s),
                 size = Size(456f * s, 456f * s),
                 cornerRadius = CornerRadius(108f * s, 108f * s),
@@ -72,14 +77,14 @@ fun SpeechLogo(
             )
         }
 
-        val fgGradient = Brush.linearGradient(
-            colors = listOf(Color.White, Color(0xFFFFE5E5)),
+        val limeGradient = Brush.linearGradient(
+            colors = listOf(LogoLimeTop, LogoLimeBottom),
             start = Offset(0f, 0f),
             end = Offset(0f, 512f * s)
         )
 
         drawRoundRect(
-            brush = fgGradient,
+            brush = limeGradient,
             topLeft = Offset(224f * s, 128f * s),
             size = Size(64f * s, 172f * s),
             cornerRadius = CornerRadius(32f * s, 32f * s)
@@ -91,12 +96,12 @@ fun SpeechLogo(
         }
         drawPath(
             path = uArcPath,
-            brush = fgGradient,
+            brush = limeGradient,
             style = Stroke(width = 24f * s, cap = StrokeCap.Round)
         )
 
         drawLine(
-            brush = fgGradient,
+            brush = limeGradient,
             start = Offset(256f * s, 320f * s),
             end = Offset(256f * s, 376f * s),
             strokeWidth = 24f * s,
@@ -104,7 +109,7 @@ fun SpeechLogo(
         )
 
         drawLine(
-            brush = fgGradient,
+            brush = limeGradient,
             start = Offset(212f * s, 376f * s),
             end = Offset(300f * s, 376f * s),
             strokeWidth = 24f * s,
@@ -113,10 +118,10 @@ fun SpeechLogo(
 
         data class SoundwaveBar(val x: Float, val fullHeight: Float, val opacity: Float)
         val bars = listOf(
-            SoundwaveBar(116f, 80f, 0.7f),
-            SoundwaveBar(168f, 160f, 0.9f),
-            SoundwaveBar(316f, 160f, 0.9f),
-            SoundwaveBar(368f, 80f, 0.7f)
+            SoundwaveBar(116f, 80f, 0.65f),
+            SoundwaveBar(168f, 160f, 0.88f),
+            SoundwaveBar(316f, 160f, 0.88f),
+            SoundwaveBar(368f, 80f, 0.65f)
         )
 
         val progress = waveProgress.coerceIn(0f, 1f)
@@ -128,7 +133,7 @@ fun SpeechLogo(
                 val topY = 256f - (currentHeight / 2f)
                 val rx = minOf(14f, currentHeight / 2f)
                 drawRoundRect(
-                    brush = fgGradient,
+                    brush = limeGradient,
                     topLeft = Offset(bar.x * s, topY * s),
                     size = Size(28f * s, currentHeight * s),
                     cornerRadius = CornerRadius(rx * s, rx * s),

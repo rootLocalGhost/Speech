@@ -1,77 +1,97 @@
 package com.rootlocalghost.speech.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// Light color scheme
-val LightPrimary = Color(0xFFD50000)
-val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFFFFDAD6)
-val LightOnPrimaryContainer = Color(0xFF410002)
+// Signature Lime Light palette
+val LightBgCanvas = Color(0xFFF7F9F4)
+val LightBgSurface = Color(0xFFFFFFFF)
+val LightBgElevated = Color(0xFFEFF4E8)
+val LightBorder = Color(0xFFD8E2CA)
+val LightTextPrimary = Color(0xFF141F0D)
+val LightTextSecondary = Color(0xFF4A5A3E)
+val LightLimeAccent = Color(0xFFB8F229)
+val LightLimeHover = Color(0xFFA3E018)
+val LightLimeText = Color(0xFF3B6300)
+val LightLimeSoft = Color(0xFFE9F9C6)
+val LightOnLime = Color(0xFF141F0D)
+val LightSuccess = Color(0xFF1E7E34)
+val LightWarning = Color(0xFFB45309)
+val LightDanger = Color(0xFFC62828)
 
-val LightSecondary = Color(0xFFFF1744)
-val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFFFE5E5)
-val LightOnSecondaryContainer = Color(0xFF3B0004)
+// Signature Lime Dark palette
+val DarkBgCanvas = Color(0xFF0D110A)
+val DarkBgSurface = Color(0xFF151C10)
+val DarkBgElevated = Color(0xFF1F2918)
+val DarkBorder = Color(0xFF2C3B22)
+val DarkTextPrimary = Color(0xFFF1F6EA)
+val DarkTextSecondary = Color(0xFF9DB08E)
+val DarkLimeAccent = Color(0xFFC3FF38)
+val DarkLimeHover = Color(0xFFD2FF66)
+val DarkLimeText = Color(0xFFC3FF38)
+val DarkLimeSoft = Color(0xFF253614)
+val DarkOnLime = Color(0xFF0D110A)
+val DarkSuccess = Color(0xFF5CE07B)
+val DarkWarning = Color(0xFFFBBF24)
+val DarkDanger = Color(0xFFFF6B6B)
 
-val LightTertiary = Color(0xFFFF5252)
-val LightOnTertiary = Color(0xFFFFFFFF)
-val LightTertiaryContainer = Color(0xFFFFEBEE)
-val LightOnTertiaryContainer = Color(0xFF330003)
+// Signature Lime Black (AMOLED) palette
+val BlackBgCanvas = Color(0xFF000000)
+val BlackBgSurface = Color(0xFF0A0A0A)
+val BlackBgElevated = Color(0xFF141414)
+val BlackBorder = Color(0xFF262626)
+val BlackTextPrimary = Color(0xFFF5F5F5)
+val BlackTextSecondary = Color(0xFFA3A3A3)
+val BlackLimeAccent = Color(0xFFC3FF38)
+val BlackLimeHover = Color(0xFFD2FF66)
+val BlackLimeText = Color(0xFFC3FF38)
+val BlackLimeSoft = Color(0xFF1A240E)
+val BlackOnLime = Color(0xFF000000)
+val BlackSuccess = Color(0xFF5CE07B)
+val BlackWarning = Color(0xFFFBBF24)
+val BlackDanger = Color(0xFFFF6B6B)
 
-val LightError = Color(0xFFBA1A1A)
-val LightOnError = Color(0xFFFFFFFF)
-val LightErrorContainer = Color(0xFFFFDAD6)
-val LightOnErrorContainer = Color(0xFF410002)
+@Immutable
+data class SpeechExtendedColors(
+    val limeAccent: Color,
+    val limeHover: Color,
+    val limeText: Color,
+    val limeSoft: Color,
+    val onLime: Color,
+    val success: Color,
+    val warning: Color,
+    val danger: Color
+)
 
-val LightBackground = Color(0xFFFFF8F8)
-val LightOnBackground = Color(0xFF231919)
-val LightSurface = Color(0xFFFFF8F8)
-val LightOnSurface = Color(0xFF231919)
-val LightSurfaceVariant = Color(0xFFF5DDDD)
-val LightOnSurfaceVariant = Color(0xFF534343)
+val LightExtendedColors = SpeechExtendedColors(
+    limeAccent = LightLimeAccent,
+    limeHover = LightLimeHover,
+    limeText = LightLimeText,
+    limeSoft = LightLimeSoft,
+    onLime = LightOnLime,
+    success = LightSuccess,
+    warning = LightWarning,
+    danger = LightDanger
+)
 
-val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
-val LightSurfaceContainerLow = Color(0xFFFFF0F0)
-val LightSurfaceContainer = Color(0xFFFCEAE8)
-val LightSurfaceContainerHigh = Color(0xFFF6E4E2)
-val LightSurfaceContainerHighest = Color(0xFFF0DEDE)
+val DarkExtendedColors = SpeechExtendedColors(
+    limeAccent = DarkLimeAccent,
+    limeHover = DarkLimeHover,
+    limeText = DarkLimeText,
+    limeSoft = DarkLimeSoft,
+    onLime = DarkOnLime,
+    success = DarkSuccess,
+    warning = DarkWarning,
+    danger = DarkDanger
+)
 
-val LightOutline = Color(0xFF857373)
-val LightOutlineVariant = Color(0xFFD8C2C2)
-
-// Dark color scheme
-val DarkPrimary = Color(0xFFFF8A80)
-val DarkOnPrimary = Color(0xFF680003)
-val DarkPrimaryContainer = Color(0xFF93000A)
-val DarkOnPrimaryContainer = Color(0xFFFFDAD6)
-
-val DarkSecondary = Color(0xFFFF5252)
-val DarkOnSecondary = Color(0xFF560003)
-val DarkSecondaryContainer = Color(0xFF7A0008)
-val DarkOnSecondaryContainer = Color(0xFFFFE5E5)
-
-val DarkTertiary = Color(0xFFFF1744)
-val DarkOnTertiary = Color(0xFF690005)
-val DarkTertiaryContainer = Color(0xFF8C000B)
-val DarkOnTertiaryContainer = Color(0xFFFFEBEE)
-
-val DarkError = Color(0xFFFFB4AB)
-val DarkOnError = Color(0xFF690005)
-val DarkErrorContainer = Color(0xFF93000A)
-val DarkOnErrorContainer = Color(0xFFFFDAD6)
-
-val DarkBackground = Color(0xFF1A1111)
-val DarkOnBackground = Color(0xFFF0DEDE)
-val DarkSurface = Color(0xFF1A1111)
-val DarkOnSurface = Color(0xFFF0DEDE)
-val DarkSurfaceVariant = Color(0xFF534343)
-val DarkOnSurfaceVariant = Color(0xFFD8C2C2)
-
-val DarkSurfaceContainerLowest = Color(0xFF140C0C)
-val DarkSurfaceContainerLow = Color(0xFF231919)
-val DarkSurfaceContainer = Color(0xFF271D1D)
-val DarkSurfaceContainerHigh = Color(0xFF322727)
-val DarkSurfaceContainerHighest = Color(0xFF3D3232)
-
-val DarkOutline = Color(0xFFA08C8C)
-val DarkOutlineVariant = Color(0xFF534343)
+val BlackExtendedColors = SpeechExtendedColors(
+    limeAccent = BlackLimeAccent,
+    limeHover = BlackLimeHover,
+    limeText = BlackLimeText,
+    limeSoft = BlackLimeSoft,
+    onLime = BlackOnLime,
+    success = BlackSuccess,
+    warning = BlackWarning,
+    danger = BlackDanger
+)

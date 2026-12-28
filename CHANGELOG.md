@@ -15,7 +15,7 @@ This project uses [Semantic Versioning](https://semver.org/).
 - Persistent transcript history via atomic JSON storage (`TranscriptStore`).
 - In-app **What's New** changelog dialog in Settings.
 - One-command dependency update scripts (`scripts/update-deps.ps1` and `scripts/update-deps.sh`).
-- Full project documentation, GitHub issue/PR templates, and `.agents/` guide.
+- Full project documentation and GitHub issue/PR templates.
 
 ### Fixed
 - Fixed path traversal risk in `AudioImporter` by sanitizing provider display names.
@@ -29,6 +29,7 @@ This project uses [Semantic Versioning](https://semver.org/).
 - Prevented launch splash replay on device rotation with `rememberSaveable`.
 
 ### Changed
+- Changed project license from PolyForm Noncommercial License 1.0.0 to GNU Affero General Public License v3.0 (AGPL-3.0).
 - Removed duplicate and mismatched `libwhistle_engine.so` files (saved ~3 MB raw).
 - Enabled R8 minification and resource shrinking for release APK builds.
 - Simplified version management at the top of `app/build.gradle.kts`.

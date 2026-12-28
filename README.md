@@ -6,10 +6,12 @@
   <a href="CHANGELOG.md"><img alt="Changelog" src="https://img.shields.io/badge/Changelog-v2.0.0-B8F229?style=flat-square&labelColor=141F0D" /></a>
   <img alt="Platform" src="https://img.shields.io/badge/Android-7.0%2B%20(API%2024%2B)-B8F229?style=flat-square&labelColor=141F0D" />
   <img alt="Privacy" src="https://img.shields.io/badge/Offline-100%25%20On--Device-B8F229?style=flat-square&labelColor=141F0D" />
-  <img alt="License" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-B8F229?style=flat-square&labelColor=141F0D" />
+  <img alt="License" src="https://img.shields.io/badge/License-AGPL--3.0-B8F229?style=flat-square&labelColor=141F0D" />
 </p>
 
 Speech records audio or imports local audio files and transcribes them **offline** on Android with the bundled Whistle engine. No internet permission, no cloud uploads, no trackers.
+
+> **Latest release:** Version **2.0.0** is now in release. The license has been changed from PolyForm Noncommercial License 1.0.0 to **AGPL-3.0**.
 
 ## Screenshots
 
@@ -20,8 +22,6 @@ Speech records audio or imports local audio files and transcribes them **offline
 | History | Settings |
 | --- | --- |
 | ![Transcript history screen](assets/screenshots/history_screen.png) | ![Settings screen](assets/screenshots/settings_screen.png) |
-
-> **Note:** Screenshots show the app layout; v2.0.0 updates the default palette to the signature Lime theme with Light, Dark, and Black modes.
 
 ## Features
 
@@ -73,7 +73,7 @@ macOS / Linux:
 
 ## Project History
 
-- **v2.0.0**: Signature Lime theme (Light, Dark, Black), bundled local fonts, DataStore + JSON persistence, security/audio fixes, R8 shrinking, APK-only releases, and in-app changelog.
+- **v2.0.0** (current release): Signature Lime theme (Light, Dark, Black), bundled local fonts, DataStore + JSON persistence, security/audio fixes, R8 shrinking, APK-only releases, in-app changelog, and license change from PolyForm Noncommercial 1.0.0 to AGPL-3.0.
 - **v1.5.0**: Updated microphone logo, launch soundwave overlay, shared WAV header helper, and PolyForm Noncommercial license.
 - **v1.0.0**: Initial offline Whistle transcription app for Android.
 
@@ -87,4 +87,6 @@ See [CHANGELOG.md](CHANGELOG.md) for every change.
 
 ## License
 
-PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE).
+[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE).
+
+This project's license has been changed from PolyForm Noncommercial License 1.0.0 to AGPL-3.0.

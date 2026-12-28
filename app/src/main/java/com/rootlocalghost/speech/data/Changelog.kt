@@ -26,7 +26,8 @@ object AppChangelog {
                 "Added timeout, cancellation cleanup, and language allowlist to Whistle engine.",
                 "Wired auto-copy, word/segment timestamp display, and real-time voice level sensitivity.",
                 "Added Material 3 Expressive shapes, spring motion, and in-app changelog viewer.",
-                "Removed duplicate native binaries and enabled R8 minification for smaller release APKs."
+                "Removed duplicate native binaries and enabled R8 minification for smaller release APKs.",
+                "Changed license from PolyForm Noncommercial License 1.0.0 to AGPL-3.0."
             )
         ),
         ChangelogEntry(

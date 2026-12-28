@@ -1,10 +1,19 @@
-# Speech
+<p align="center">
+  <img src="assets/hero.svg" alt="Speech — Private, offline voice transcription for Android" width="100%" />
+</p>
 
-Speech is an Android app for recording or importing audio and transcribing it locally with the bundled Whistle engine.
+<p align="center">
+  <a href="CHANGELOG.md"><img alt="Changelog" src="https://img.shields.io/badge/Changelog-v2.0.0-B8F229?style=flat-square&labelColor=141F0D" /></a>
+  <img alt="Platform" src="https://img.shields.io/badge/Android-7.0%2B%20(API%2024%2B)-B8F229?style=flat-square&labelColor=141F0D" />
+  <img alt="Privacy" src="https://img.shields.io/badge/Offline-100%25%20On--Device-B8F229?style=flat-square&labelColor=141F0D" />
+  <img alt="License" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-B8F229?style=flat-square&labelColor=141F0D" />
+</p>
+
+Speech records audio or imports local audio files and transcribes them **offline** on Android with the bundled Whistle engine. No internet permission, no cloud uploads, no trackers.
 
 ## Screenshots
 
-| Home (light) | Home (dark) | Import |
+| Home (Light) | Home (Dark) | Import |
 | --- | --- | --- |
 | ![Home screen in light theme](assets/screenshots/home_light.png) | ![Home screen in dark theme](assets/screenshots/home_dark.png) | ![Audio import screen](assets/screenshots/import_screen.png) |
 
@@ -12,46 +21,69 @@ Speech is an Android app for recording or importing audio and transcribing it lo
 | --- | --- |
 | ![Transcript history screen](assets/screenshots/history_screen.png) | ![Settings screen](assets/screenshots/settings_screen.png) |
 
+> **Note:** Screenshots show the app layout; v2.0.0 updates the default palette to the signature Lime theme with Light, Dark, and Black modes.
+
 ## Features
 
-- Record audio or select a local audio file.
-- Transcribe with the bundled Whistle model and engine; transcription runs on-device.
-- View word timestamps and detected language.
-- Browse transcripts for the current app session, then copy, share, or delete them.
-- Choose a light, dark, or system theme, with optional Android dynamic color.
+- **Offline Voice Transcription**: Powered by the bundled Whistle engine (`arm64-v8a`).
+- **Live Mic & File Import**: Record 16 kHz mono audio or import `WAV`, `MP3`, `M4A`, `OGG`, and `FLAC`.
+- **Timestamps & Metrics**: View word-level chips or segment summaries plus `TTFT` and `tok/s`.
+- **Persistent History & Settings**: Stored locally in app-private storage (DataStore + atomic JSON).
+- **Signature Lime Theme**: **Light**, **Dark**, **Black (AMOLED)**, and **System** modes, plus optional Android dynamic color.
+- **Bundled Local Fonts**: `Google Sans Flex` (default), `Plus Jakarta Sans`, `Inter`, `JetBrains Mono`, and `System`.
+- **In-App Changelog**: View release notes in **Settings -> What's New**.
 
-## Architecture
+See [FEATURES.md](FEATURES.md) for the full list and [ARCHITECTURE.md](ARCHITECTURE.md) for technical details.
 
-The app is a single-module Kotlin project using Jetpack Compose, Material 3, and a `ViewModel` backed by `StateFlow`. It bundles the Whistle model and native engine. The configured app ABI is `arm64-v8a`; audio recording and import use Android media APIs.
-
-## Build from source
+## Build from Source
 
 Requirements:
+- Android SDK platform `37` (API extension `1`)
+- JDK `25` (matches `gradle/gradle-daemon-jvm.properties`)
 
-- Android SDK platform 37 (API extension 1).
-- JDK 25. The Gradle daemon toolchain is configured for JDK 25 and can be provisioned by Gradle.
-
-Run from the repository root:
-
-```bash
-./gradlew testDebugUnitTest lintDebug assembleDebug
-```
-
-The debug APK is written to `app/build/outputs/apk/debug/`.
-
-To build release artifacts locally:
+Run checks and build the release APK (no AAB):
 
 ```bash
-./gradlew assembleRelease bundleRelease
+./gradlew testDebugUnitTest lintDebug assembleRelease
 ```
 
-The GitHub release workflow signs artifacts and requires its configured signing secrets.
+Output APK: `app/build/outputs/apk/release/`.
 
-## Limitations
+### Version Management
 
-- Transcript history is held in memory and is cleared when the app process ends.
-- Import decoding depends on codecs available on the device.
-- The app supports Android 7.0 (API 24) and later.
+Change only the version block at the top of `app/build.gradle.kts`:
+
+```kotlin
+val appVersionMajor = 2
+val appVersionMinor = 0
+val appVersionPatch = 0
+```
+
+### Update All Dependencies (One Command)
+
+Windows (PowerShell):
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/update-deps.ps1 -Apply
+```
+
+macOS / Linux:
+```bash
+./scripts/update-deps.sh --apply
+```
+
+## Project History
+
+- **v2.0.0**: Signature Lime theme (Light, Dark, Black), bundled local fonts, DataStore + JSON persistence, security/audio fixes, R8 shrinking, APK-only releases, and in-app changelog.
+- **v1.5.0**: Updated microphone logo, launch soundwave overlay, shared WAV header helper, and PolyForm Noncommercial license.
+- **v1.0.0**: Initial offline Whistle transcription app for Android.
+
+See [CHANGELOG.md](CHANGELOG.md) for every change.
+
+## Feedback & Contributing
+
+- Report bugs with our [Bug Report template](.github/ISSUE_TEMPLATE/bug_report.yml).
+- Suggest improvements with our [Feature Request template](.github/ISSUE_TEMPLATE/feature_request.yml).
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) and [PRIVACY_AND_SECURITY.md](PRIVACY_AND_SECURITY.md) before sending a PR.
 
 ## License
 

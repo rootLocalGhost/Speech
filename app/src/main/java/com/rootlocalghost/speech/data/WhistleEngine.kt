@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -40,6 +41,11 @@ class WhistleEngine(private val context: Context) {
         private const val MODEL_NAME = "whistle.cact"
         private const val ENGINE_SO_NAME = "libwhistle_engine.so"
         private const val RUNNER_NAME = "whistle_runner"
+        private const val TRANSCRIBE_TIMEOUT_MS = 180_000L
+
+        internal val ALLOWED_LANGUAGES = setOf(
+            "en", "es", "fr", "de", "ja", "zh", "ko", "hi", "bn", "ar", "pt"
+        )
     }
 
     private var modelFile: File? = null
@@ -48,8 +54,7 @@ class WhistleEngine(private val context: Context) {
     suspend fun initialize(): Boolean = withContext(Dispatchers.IO) {
         try {
             val targetModel = File(context.filesDir, MODEL_NAME)
-            if (!targetModel.exists() || targetModel.length() < 1000) {
-                Log.d(TAG, "Copying $MODEL_NAME from assets to ${targetModel.absolutePath}...")
+            if (!targetModel.exists() || targetModel.length() < 1000L) {
                 context.assets.open(MODEL_NAME).use { input ->
                     FileOutputStream(targetModel).use { output ->
                         input.copyTo(output)
@@ -57,7 +62,6 @@ class WhistleEngine(private val context: Context) {
                 }
             }
             modelFile = targetModel
-            Log.d(TAG, "Model ready: ${targetModel.absolutePath} (${targetModel.length()} bytes)")
 
             val nativeLibDir = File(context.applicationInfo.nativeLibraryDir)
             val nativeLib = File(nativeLibDir, ENGINE_SO_NAME)
@@ -65,22 +69,15 @@ class WhistleEngine(private val context: Context) {
 
             if (nativeLib.exists() && nativeLib.canExecute()) {
                 executableFile = nativeLib
-                Log.d(TAG, "Using native executable from jniLibs: ${nativeLib.absolutePath}")
-            } else {
-                if (!copiedBin.exists() || copiedBin.length() < 1000) {
-                    if (nativeLib.exists() && nativeLib.length() > 1000) {
-                        nativeLib.copyTo(copiedBin, overwrite = true)
-                    } else {
-                        context.assets.open(ENGINE_SO_NAME).use { input ->
-                            FileOutputStream(copiedBin).use { output ->
-                                input.copyTo(output)
-                            }
-                        }
-                    }
+            } else if (nativeLib.exists() && nativeLib.length() > 1000L) {
+                if (!copiedBin.exists() || copiedBin.length() != nativeLib.length()) {
+                    nativeLib.copyTo(copiedBin, overwrite = true)
                 }
-                copiedBin.setExecutable(true, false)
+                copiedBin.setExecutable(true, true)
                 executableFile = copiedBin
-                Log.d(TAG, "Using engine executable: ${copiedBin.absolutePath} (${copiedBin.length()} bytes)")
+            } else {
+                Log.e(TAG, "Native engine library not found in $nativeLibDir")
+                return@withContext false
             }
 
             true
@@ -95,7 +92,12 @@ class WhistleEngine(private val context: Context) {
         language: String? = null,
         title: String = audioFile.nameWithoutExtension
     ): Result<TranscriptionResult> = withContext(Dispatchers.IO) {
+        var process: Process? = null
         try {
+            if (!audioFile.exists() || audioFile.length() <= 44L) {
+                return@withContext Result.failure(IllegalArgumentException("Audio file is missing or empty."))
+            }
+
             if (modelFile == null || executableFile == null) {
                 val initOk = initialize()
                 if (!initOk) {
@@ -114,32 +116,41 @@ class WhistleEngine(private val context: Context) {
                 "--audio-word-timestamps"
             )
 
+            // Reject unexpected values before passing arguments to the native binary.
             if (!language.isNullOrBlank() && language != "auto") {
+                if (language !in ALLOWED_LANGUAGES) {
+                    return@withContext Result.failure(IllegalArgumentException("Unsupported language code: $language"))
+                }
                 cmd.add("--audio-language")
                 cmd.add(language)
             }
 
-            Log.d(TAG, "Executing: ${cmd.joinToString(" ")}")
-            val process = ProcessBuilder(cmd)
+            val started = ProcessBuilder(cmd)
                 .redirectErrorStream(false)
                 .start()
+            process = started
 
-            val (stdout, stderr, exitCode) = coroutineScope {
-                val stdoutDeferred = async(Dispatchers.IO) {
-                    process.inputStream.bufferedReader().use { it.readText() }
+            val output = withTimeoutOrNull(TRANSCRIBE_TIMEOUT_MS) {
+                coroutineScope {
+                    val stdoutDeferred = async(Dispatchers.IO) {
+                        started.inputStream.bufferedReader().use { it.readText() }
+                    }
+                    val stderrDeferred = async(Dispatchers.IO) {
+                        started.errorStream.bufferedReader().use { it.readText() }
+                    }
+                    val exitCode = started.waitFor()
+                    Triple(stdoutDeferred.await(), stderrDeferred.await(), exitCode)
                 }
-                val stderrDeferred = async(Dispatchers.IO) {
-                    process.errorStream.bufferedReader().use { it.readText() }
-                }
-                val code = process.waitFor()
-                Triple(stdoutDeferred.await(), stderrDeferred.await(), code)
+            } ?: run {
+                started.destroyForcibly()
+                return@withContext Result.failure(IllegalStateException("Transcription timed out."))
             }
 
-            Log.d(TAG, "Process exited with $exitCode. stdout: $stdout, stderr: $stderr")
+            val (stdout, stderr, exitCode) = output
 
             if (exitCode != 0 && stdout.isBlank()) {
                 return@withContext Result.failure(
-                    RuntimeException("Engine exited with code $exitCode: $stderr")
+                    RuntimeException("Engine exited with code $exitCode: ${stderr.take(300)}")
                 )
             }
 
@@ -147,13 +158,11 @@ class WhistleEngine(private val context: Context) {
             val jsonIndex = trimmedOut.indexOf('{')
             if (jsonIndex == -1) {
                 return@withContext Result.failure(
-                    RuntimeException("No JSON output received from engine: $stdout $stderr")
+                    RuntimeException("No JSON output received from engine.")
                 )
             }
 
-            val jsonString = trimmedOut.substring(jsonIndex)
-            val json = JSONObject(jsonString)
-
+            val json = JSONObject(trimmedOut.substring(jsonIndex))
             val text = json.optString("text", "")
             val detectedLang = json.optString("language", language ?: "en")
             val ttftMs = json.optDouble("ttft_ms", 0.0)
@@ -163,7 +172,7 @@ class WhistleEngine(private val context: Context) {
             val wordsArray = json.optJSONArray("words")
             if (wordsArray != null) {
                 for (i in 0 until wordsArray.length()) {
-                    val wObj = wordsArray.getJSONObject(i)
+                    val wObj = wordsArray.optJSONObject(i) ?: continue
                     wordsList.add(
                         WordTimestamp(
                             word = wObj.optString("word", ""),
@@ -175,19 +184,25 @@ class WhistleEngine(private val context: Context) {
                 }
             }
 
-            val result = TranscriptionResult(
-                title = title,
-                text = text,
-                language = detectedLang,
-                ttftMs = ttftMs,
-                decodeTps = decodeTps,
-                words = wordsList,
-                audioPath = audioPath
+            val durationSec = wordsList.lastOrNull()?.end ?: 0.0
+            Result.success(
+                TranscriptionResult(
+                    title = title,
+                    text = text,
+                    language = detectedLang,
+                    ttftMs = ttftMs,
+                    decodeTps = decodeTps,
+                    words = wordsList,
+                    audioPath = "",
+                    durationSeconds = durationSec
+                )
             )
-            Result.success(result)
         } catch (e: Exception) {
+            process?.destroyForcibly()
             Log.e(TAG, "Transcription failed", e)
             Result.failure(e)
+        } finally {
+            process?.destroy()
         }
     }
 }

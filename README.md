@@ -15,13 +15,12 @@ Speech records audio or imports local audio files and transcribes them **offline
 
 ## Screenshots
 
-| Home (Light) | Home (Dark) | Import |
-| --- | --- | --- |
-| ![Home screen in light theme](assets/screenshots/home_light.png) | ![Home screen in dark theme](assets/screenshots/home_dark.png) | ![Audio import screen](assets/screenshots/import_screen.png) |
-
-| History | Settings |
-| --- | --- |
-| ![Transcript history screen](assets/screenshots/history_screen.png) | ![Settings screen](assets/screenshots/settings_screen.png) |
+<p align="center">
+  <img src="assets/screenshots/home_screen.png" alt="Home Screen" width="24%" />
+  <img src="assets/screenshots/import_screen.png" alt="Import Screen" width="24%" />
+  <img src="assets/screenshots/history_screen.png" alt="History Screen" width="24%" />
+  <img src="assets/screenshots/settings_screen.png" alt="Settings Screen" width="24%" />
+</p>
 
 ## Features
 
